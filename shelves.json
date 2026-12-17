@@ -1,0 +1,89 @@
+{
+ "shelves": [
+  {
+   "title": "Places",
+   "collections": [
+    "Spheres",
+    "Cities",
+    "US Landmarks",
+    "World Wonders",
+    "Summits",
+    "Journeys",
+    "Places and Eras",
+    "Islands"
+   ]
+  },
+  {
+   "title": "Nature",
+   "collections": [
+    "Water and Ice",
+    "Nature and Sky",
+    "Weather",
+    "Habitats",
+    "Gardens",
+    "Space",
+    "Gems",
+    "Migrations"
+   ]
+  },
+  {
+   "title": "Food and Drink",
+   "collections": [
+    "Food Trucks",
+    "Spice Market",
+    "Teahouse",
+    "Coffee Origins"
+   ]
+  },
+  {
+   "title": "Culture and Craft",
+   "collections": [
+    "Festivals",
+    "Art Styles",
+    "Textiles",
+    "Ceramics",
+    "Mythical",
+    "Zodiac",
+    "Shēngxiào",
+    "Folk Art"
+   ]
+  },
+  {
+   "title": "Retro and Tech",
+   "collections": [
+    "Retro",
+    "Night Lights",
+    "Makers",
+    "Retro Future"
+   ]
+  },
+  {
+   "title": "Calm",
+   "collections": [
+    "Diffuser",
+    "Easy Reading",
+    "Relax",
+    "Lo-fi Rooms"
+   ]
+  }
+ ],
+ "newest": [
+  "Islands",
+  "Migrations",
+  "Folk Art",
+  "Retro Future",
+  "Relax",
+  "Lo-fi Rooms",
+  "Summits",
+  "Coffee Origins",
+  "Teahouse",
+  "Ceramics",
+  "Spice Market",
+  "Diffuser"
+ ],
+ "featured": [
+  "Summits",
+  "Coffee Origins",
+  "Diffuser"
+ ]
+}

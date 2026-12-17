@@ -1,0 +1,34 @@
+{
+  "slug": "crew-starter",
+  "name": "Crew Starter",
+  "emoji": "🌙",
+  "level": 2,
+  "formatVersion": 1,
+  "version": "1.0.0",
+  "branding": {
+    "botName": "STARTER CREW"
+  },
+  "codeTheme": {
+    "dark": "tokyo-night",
+    "light": "github-light"
+  },
+  "overlays": [
+    {
+      "id": "ambient",
+      "src": "overlays/ambient.html",
+      "position": "fullscreen",
+      "layer": "behind",
+      "animation": "continuous",
+      "trigger": "continuous"
+    },
+    {
+      "id": "scene",
+      "src": "overlays/scene.html",
+      "position": "fullscreen",
+      "layer": "above",
+      "zIndex": 40,
+      "animation": "continuous",
+      "trigger": "idle-60s"
+    }
+  ]
+}

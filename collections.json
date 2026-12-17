@@ -1,0 +1,182 @@
+[
+  {
+    "title": "Water and Ice",
+    "folder": "water-and-ice",
+    "blurb": "Seas, ice and northern lights"
+  },
+  {
+    "title": "Nature and Sky",
+    "folder": "nature-and-sky",
+    "blurb": "Gardens, deserts, starry skies"
+  },
+  {
+    "title": "Makers",
+    "folder": "builders-and-machines",
+    "blurb": "Blueprints, chalk, anvils, synths"
+  },
+  {
+    "title": "Places and Eras",
+    "folder": "places-and-eras",
+    "blurb": "Diners, cafés, noir, night markets"
+  },
+  {
+    "title": "Festivals",
+    "folder": "festivals",
+    "blurb": "Celebrations from around the world"
+  },
+  {
+    "title": "Cities",
+    "folder": "cities",
+    "blurb": "City lights with local flavor"
+  },
+  {
+    "title": "Journeys",
+    "folder": "journeys",
+    "blurb": "Trains, balloons, bikes, rockets"
+  },
+  {
+    "title": "Art Styles",
+    "folder": "art-styles",
+    "blurb": "Pop art to pointillism"
+  },
+  {
+    "title": "Gems",
+    "folder": "gems",
+    "blurb": "Amethyst to moonstone"
+  },
+  {
+    "title": "Easy Reading",
+    "folder": "easy-reading",
+    "blurb": "High contrast, calm, color-safe"
+  },
+  {
+    "title": "Weather",
+    "folder": "weather",
+    "blurb": "Clouds, frost, monsoons, storms"
+  },
+  {
+    "title": "Habitats",
+    "folder": "habitats",
+    "blurb": "Meadows, caves, wetlands"
+  },
+  {
+    "title": "Food Trucks",
+    "folder": "food-trucks",
+    "blurb": "Tacos, ramen, dosa, poutine"
+  },
+  {
+    "title": "Space",
+    "folder": "space",
+    "blurb": "Planets, comets, galaxies"
+  },
+  {
+    "title": "Mythical",
+    "folder": "mythical",
+    "blurb": "Dragons, phoenixes, a friendly kraken"
+  },
+  {
+    "title": "Zodiac",
+    "folder": "zodiac",
+    "blurb": "Twelve signs, in their element's colors"
+  },
+  {
+    "title": "Shēngxiào",
+    "folder": "shengxiao",
+    "blurb": "The twelve animals of the zodiac"
+  },
+  {
+    "title": "Retro",
+    "folder": "retro",
+    "blurb": "Arcades, mixtapes, malls, dial-up"
+  },
+  {
+    "title": "Night Lights",
+    "folder": "night-lights",
+    "blurb": "Glow and flicker after dark"
+  },
+  {
+    "title": "Gardens",
+    "folder": "gardens",
+    "blurb": "From raked gravel to rose arbors"
+  },
+  {
+    "title": "Textiles",
+    "folder": "textiles",
+    "blurb": "Woven, dyed and stitched"
+  },
+  {
+    "title": "Spheres",
+    "folder": "spheres",
+    "blurb": "Inside and outside the Spheres"
+  },
+  {
+    "title": "US Landmarks",
+    "folder": "us-landmarks",
+    "blurb": "Canyons, geysers, monuments"
+  },
+  {
+    "title": "World Wonders",
+    "folder": "world-wonders",
+    "blurb": "Wonders old and new, plus Giza"
+  },
+  {
+    "title": "Diffuser",
+    "folder": "diffuser",
+    "blurb": "Essential oils and a room full of mist"
+  },
+  {
+    "title": "Spice Market",
+    "folder": "spice-market",
+    "blurb": "Saffron, turmeric, cardamom and more"
+  },
+  {
+    "title": "Ceramics",
+    "folder": "ceramics",
+    "blurb": "Glazes and painted tiles from around the world"
+  },
+  {
+    "title": "Teahouse",
+    "folder": "teahouse",
+    "blurb": "Teas from around the world, each in its own cup"
+  },
+  {
+    "title": "Coffee Origins",
+    "folder": "coffee-origins",
+    "blurb": "Coffee from eight countries, each in its own pot and cup"
+  },
+  {
+    "title": "Summits",
+    "folder": "summits",
+    "blurb": "The world's great mountains, each at its own hour"
+  },
+  {
+    "title": "Islands",
+    "folder": "islands",
+    "blurb": "Sixteen islands, each in its own light"
+  },
+  {
+    "title": "Migrations",
+    "folder": "migrations",
+    "blurb": "Great animal journeys, each in its season"
+  },
+  {
+    "title": "Folk Art",
+    "folder": "folk-art",
+    "blurb": "Painted, carved and dyed by hand"
+  },
+  {
+    "title": "Retro Future",
+    "folder": "retro-future",
+    "blurb": "The 1950s idea of tomorrow"
+  },
+  {
+    "title": "Relax",
+    "folder": "relax",
+    "blurb": "Cozy places to unwind"
+  },
+  {
+    "title": "Lo-fi Rooms",
+    "folder": "lofi-rooms",
+    "blurb": "Cozy rooms to code in, day and night"
+  }
+]

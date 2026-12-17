@@ -1,0 +1,46 @@
+/* Crew Starter overrides. Only these hooks render: body, body::before/::after,
+ * button.primary, .topbar, .sidebar, .chat-container, .message-bubble,
+ * .input-area, .code-block. No combinators, ids or attribute selectors
+ * (one leading [data-theme="..."] prefix is allowed). Colors come from
+ * theme variables, so every rule follows dark/light mode. */
+
+.topbar {
+  border-bottom: 1px solid var(--accent-subtle);
+}
+
+/* Kiro Crew clips the reply bubble (overflow: hidden) and gives it no padding, so a round
+ * corner cuts off letters. Room inside the edge, sized to the corner; !important beats the
+ * app's own bubble padding. For a corner of R px the padding must be at least
+ * max(8, 0.6 x R) px top/bottom and max(16, R + 2) px left/right, each rounded to the nearest
+ * px (so 14 px corners need 8 px 16 px). Change both together. */
+.message-bubble {
+  border-radius: 14px;
+  padding: 8px 16px !important;
+}
+
+.input-area {
+  border-radius: 14px;
+}
+.input-area:focus-within {
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.code-block {
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+}
+
+button.primary {
+  border-radius: 10px;
+}
+
+/* Light mode only. The prefix is custom-<slug>-light; new_theme.py renames it. */
+[data-theme="custom-crew-starter-light"] .message-bubble {
+  box-shadow: 0 1px 2px rgba(15,23,42,.06);
+}
+[data-theme="custom-crew-starter-light"] .input-area {
+  box-shadow: 0 1px 3px rgba(15,23,42,.08), 0 4px 14px rgba(15,23,42,.05);
+}
+[data-theme="custom-crew-starter-light"] .code-block {
+  box-shadow: inset 0 0 0 1px var(--border);
+}

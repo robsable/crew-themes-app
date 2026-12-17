@@ -1,0 +1,114 @@
+<!doctype html>
+<!-- Crew Starter always-on art (layer: behind the chat, fullscreen, click-through, always running).
+     Scene: two faint hills along the bottom, a small moon in the upper right, and one star that twinkles
+       slowly. The middle stays empty so the chat reads well.
+     Messages: listens for postMessage {type:'theme:state', mode:'dark'|'light', muted, reducedMotion}.
+       mode 'light' -> body.light (deeper blue hills on the pale background). reducedMotion -> body.reduced (still).
+     Performance: the hills and the moon are still <svg>s; the star is its own small <svg> that fades with
+       opacity only. The animation clock at the end steps it at most 30 times a second and stops it while
+       hidden or with Reduce motion. Self-contained: inline SVG + CSS + JS, no network.
+     Keep it faint (opacity .06 to .35) and keep small parts out of the left 120 px. -->
+<html lang="en"><head><meta charset="utf-8"><title>Crew Starter ambient</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{pointer-events:none;--hill:#8FA2D9;--h1o:.12;--h2o:.07;--moon:#C9D6FF;--mo:.3;--star:#FFFFFF;--so:.4}
+body.light{--hill:#2F5FB3;--h1o:.08;--h2o:.05;--moon:#2F5FB3;--mo:.16;--star:#2F5FB3;--so:.3}
+body.paused *{animation-play-state:paused!important}
+body.reduced *{animation:none!important}
+svg{position:fixed;display:block;overflow:visible}
+#cs-amb-hills{left:0;bottom:0;width:100vw;height:14vh}
+#cs-amb-hills .h1{fill:var(--hill);opacity:var(--h1o)}
+#cs-amb-hills .h2{fill:var(--hill);opacity:var(--h2o)}
+#cs-amb-moon{right:clamp(80px,9vw,170px);top:clamp(70px,10vh,120px);width:clamp(22px,2vw,32px);opacity:var(--mo)}
+.cs-amb-tw{opacity:var(--so);animation:cs-amb-tw 11s ease-in-out infinite}
+@keyframes cs-amb-tw{0%,100%{opacity:var(--so)}50%{opacity:.05}}
+</style></head>
+<body>
+<svg id="cs-amb-hills" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path class="h2" d="M0 80 Q220 50 470 66 Q720 82 940 52 Q1090 34 1200 46 V120 H0Z"/><path class="h1" d="M0 104 Q300 88 620 96 Q920 104 1200 84 V120 H0Z"/></svg>
+<svg id="cs-amb-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 3.2 A9 9 0 1 0 20.8 15.6 A7.2 7.2 0 0 1 15.6 3.2Z" fill="var(--moon)"/></svg>
+<svg class="cs-amb-tw" style="right:clamp(180px,18vw,320px);top:clamp(110px,16vh,180px);width:6px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10Z" fill="var(--star)"/></svg>
+<script>
+(function(){
+  document.addEventListener('visibilitychange', function(){
+    document.body.classList.toggle('paused', document.hidden); });
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    document.body.classList.toggle('light', d.mode === 'light');
+    document.body.classList.toggle('reduced', !!d.reducedMotion);
+  });
+  document.body.classList.toggle('paused', document.hidden);
+})();
+</script>
+<script>
+/* Animation clock, added by gen_packs.py to every overlay and header strip that animates.
+   Animations (SMIL <animate>, and CSS animations on shapes inside an <svg>) redraw on the CPU
+   at the screen's refresh rate, 120 Hz on many laptops, and ignore any frame cap. This keeps them
+   paused and moves their clocks at most 30 times a second: the same frames at the same moments,
+   a fraction of the redraws. It stops while the tab is hidden or Reduce motion is on.
+   It wakes on a timer and asks for one frame per step. (A requestAnimationFrame loop that skips
+   frames still makes the app draw at the full refresh rate.)
+   It steps CSS animations on plain page elements too: left alone, those run at the screen's full refresh
+   rate, and on a Mac that kept the app and WindowServer drawing 120 times a second (Dublin, 2026-12-02:
+   WindowServer 32% with them free, 23% with them stepped; a theme with nothing moving is about 16%).
+   A one-shot animation (a build-up fade) that has finished is set to its last frame, kept as plain style and
+   dropped: stepped or merely held, a finished fade still redrew its whole layer whenever anything else moved
+   (2026-12-03 idle scenes: Amethyst 26% -> 4%, Ruby 20% -> 3%). */
+(function(){
+  // 30 fps, or lower where a page asks for it with <html data-anim-fps="15"> (very slow motion looks the same).
+  var FPS = Math.min(30, +document.documentElement.getAttribute('data-anim-fps') || 30);
+  var STEP = 1000 / FPS, running = false, raf = 0, timer = 0, n = 0, reduced = false;
+  var el = 0, from = 0;                 // run time so far (ms), and when this run started
+  var roots = [], smil0 = 0, el0 = 0;   // SMIL timelines, and where they were when this run started
+  var anims = [], off = new WeakMap();  // CSS animations, and each one's offset (ms)
+  var done = new WeakSet();             // finished one-shot animations (build-up fades): left alone after their last frame
+  function now(){ return el + Math.max(0, performance.now() - from); }
+  function collect(e){
+    anims = document.getAnimations().filter(function(a){ return !!(a.effect && a.effect.target); });
+    anims.forEach(function(a){ if (!off.has(a)){ a.pause(); off.set(a, (a.currentTime || 0) - e); } });
+  }
+  function later(ms){ timer = setTimeout(function(){ timer = 0; if (running) raf = requestAnimationFrame(step); }, ms); }
+  function step(){
+    raf = 0; if (!running) return;
+    var t0 = performance.now(), e = now();
+    if (n++ % FPS === 0){               // about once a second: pick up animations that start later (class changes)
+      collect(e);
+      if (!roots.length && !anims.length){ later(1000); return; }   // nothing to step yet
+    }
+    var s = smil0 + (e - el0) / 1000;
+    for (var i = 0; i < roots.length; i++){ roots[i].pauseAnimations(); roots[i].setCurrentTime(s); }
+    for (var j = 0; j < anims.length; j++){
+      var a = anims[j]; if (a.playState === 'idle' || done.has(a)) continue;
+      var t = off.get(a) + e, end = a.effect.getComputedTiming().endTime;
+      if (isFinite(end) && t >= end){   // finished: keep its last frame as plain style, then drop the animation
+        // Just before the end: at exactly endTime Chrome gives an overshooting easing (cubic-bezier(.3,1.4,..))
+        // its start value, and a pop-in would be saved invisible.
+        a.currentTime = end - 0.01; done.add(a);
+        try { a.commitStyles(); a.cancel(); } catch (_) {}   // a held animation still redraws its layer (Ruby: 20% -> 3%)
+        continue;
+      }
+      a.currentTime = t;
+    }
+    later(Math.max(0, STEP - (performance.now() - t0) - 4));   // the frame request adds up to one refresh
+  }
+  function sync(){
+    var run = !document.hidden && !reduced;
+    if (run && !running){
+      roots = Array.prototype.filter.call(document.querySelectorAll('svg'), function(s){
+        return s.setCurrentTime && !s.ownerSVGElement && s.querySelector('animate,animateTransform,animateMotion,set'); });
+      roots.forEach(function(s){ s.pauseAnimations(); });
+      smil0 = roots.length ? roots[0].getCurrentTime() : 0; el0 = el;
+      from = performance.now(); n = 0; running = true; raf = requestAnimationFrame(step);
+    } else if (!run && running){
+      running = false; if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = timer = 0;
+      el += Math.max(0, performance.now() - from);
+    }
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('message', function(e){
+    var d = e.data || {}; if (d.type !== 'theme:state') return;
+    reduced = !!d.reducedMotion; sync();
+  });
+  sync();
+})();
+</script>
+</body></html>
