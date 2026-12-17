@@ -23,7 +23,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from . import gallery, licenses
+from . import builtins, gallery, licenses
 
 HEX = re.compile(r"^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$")
 RGBA = re.compile(r"^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$")
@@ -259,12 +259,23 @@ def _overrides(body: dict[str, Any], mode: str, known: dict[str, str]) -> dict[s
     return out
 
 
+def _builtin_variables(body: dict[str, Any]) -> dict[str, dict[str, str]]:
+    """A built-in base's colors, as the page read them from the dashboard (``body["builtin"]``)."""
+    try:
+        return builtins.variables((body.get("builtin") or {}).get("variables"), parse)
+    except ValueError as exc:
+        raise RemixError(str(exc)) from exc
+
+
 def palette(body: dict[str, Any]) -> dict[str, dict[str, str]]:
     """Every color of *base* after the four anchors move, per mode, for the Advanced colors list."""
     base = str(body.get("base", ""))
-    if not _find_base(base):
+    if builtins.is_key(base):
+        variables = _builtin_variables(body)
+    elif not _find_base(base):
         raise RemixError("pick a theme from the gallery or Community to remix")
-    variables = _base_variables(base)
+    else:
+        variables = _base_variables(base)
     out = {}
     for mode in ("dark", "light"):
         anchors = (body.get("colors") or {}).get(mode) or {}
@@ -296,7 +307,8 @@ def _next_version(slug: str, mine: bool) -> str:
 def build(body: dict[str, Any]) -> dict[str, Any]:
     """Make (or remake) a remix folder from *body*; return its slug, folder and contrast."""
     base = str(body.get("base", ""))
-    base_pack = _find_base(base)
+    builtin = builtins.is_key(base)
+    base_pack = {"name": builtins.name_of(base), "version": ""} if builtin else _find_base(base)
     if not base_pack:
         raise RemixError("pick a theme from the gallery or Community to remix")
     name = " ".join(str(body.get("name", "")).split())[:48]
@@ -319,11 +331,17 @@ def build(body: dict[str, Any]) -> dict[str, Any]:
     crew = " ".join("".join(ch for ch in str(body.get("crewName", "") or "") if ch.isprintable()).split())[:MAX_CREW]
     crew = crew or f"{name.upper()} CREW"[:MAX_CREW]
     with _lock:
-        src = _base_folder(base)
         stage = remixes_dir() / f".{slug}.new"
         if stage.exists():
             shutil.rmtree(stage)
-        _copy_pack(src, stage, keep)
+        if builtin:
+            # A built-in has no folder: start from its colors only (level 1, so the crew name shows).
+            stage.mkdir(parents=True)
+            (stage / "theme.json").write_text(json.dumps({"slug": slug, "name": name, "emoji": builtins.BY_ID[base[len(builtins.PREFIX):]][1],
+                                                          "level": 1, "formatVersion": 1, "version": "1.0.0"}) + "\n", encoding="utf-8")
+            (stage / "variables.json").write_text(json.dumps(_builtin_variables(body)) + "\n", encoding="utf-8")
+        else:
+            _copy_pack(_base_folder(base), stage, keep)
         meta = json.loads((stage / "theme.json").read_text(encoding="utf-8"))
         # Colors
         variables = json.loads((stage / "variables.json").read_text(encoding="utf-8"))
@@ -377,7 +395,10 @@ def build(body: dict[str, Any]) -> dict[str, Any]:
             meta["level"] = 1
         (stage / "theme.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         lic = stage / "LICENSE.txt"
-        if lic.is_file() and license_extra:
+        if builtin and license_extra:   # no license of its own: only the fonts it took need one
+            text = licenses.remix_license(name, faces, [t for _, t in license_extra])
+            lic.write_text(text or "".join(h + t for h, t in license_extra).lstrip(), encoding="utf-8")
+        elif lic.is_file() and license_extra:
             # Name exactly the fonts the remix ships: a swapped-out font must leave the license too.
             base_text = lic.read_text(encoding="utf-8")
             fresh = licenses.remix_license(name, faces, [t for _, t in license_extra] + [base_text])

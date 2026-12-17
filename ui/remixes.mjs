@@ -5,6 +5,7 @@ import { errText } from "./transport.mjs";
 import { noteInstalled } from "./live.mjs";
 import { ago } from "./look.mjs";
 import { ShareState } from "./community.mjs";
+import { isBuiltin, BuiltinIcon } from "./builtins.mjs";
 
 const h = React.createElement;
 const APP = "/api/apps/crew-themes";
@@ -73,7 +74,7 @@ export function Remixes({ t, current, installed, busy, setBusy, setMsg, onUse, o
       const base = bySlug.get(r.basedOn?.slug);
       return h("div", { key: r.slug, className: `rm-card${inUse ? " on" : ""}` },
         h("div", { className: "rm-top" },
-          h("img", { className: "rm-logo", src: `${APP}/logo/${r.basedOn?.slug || r.slug}`, alt: "" }),
+          isBuiltin(r.basedOn?.slug) ? h(BuiltinIcon, { slug: r.basedOn.slug, size: 40 }) : h("img", { className: "rm-logo", src: `${APP}/logo/${r.basedOn?.slug || r.slug}`, alt: "" }),
           h("div", { className: "rm-txt" },
             h("b", null, r.name),
             h("span", { className: "ct-muted" }, "Based on ", r.basedOn?.name || "a gallery theme", ` · Saved ${ago(r.saved_at)}`)),

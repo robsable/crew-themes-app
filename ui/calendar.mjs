@@ -9,6 +9,7 @@ import { errText } from "./transport.mjs";
 import { applyLiveSoon, noteInstalled } from "./live.mjs";
 import { CalendarTour, calTourWanted } from "./caltour.mjs";
 import { useModal, roving, onRove } from "./a11y.mjs";
+import { isBuiltin, colorOf, slugOfColor, BuiltinIcon } from "./builtins.mjs";
 
 const h = React.createElement;
 const APP = "/api/apps/crew-themes";
@@ -43,6 +44,7 @@ function Icon({ slug, name, size = 36 }) {
   const [bad, setBad] = useState(false);
   useEffect(() => setBad(false), [slug]);
   const st = { width: size, height: size, borderRadius: Math.round(size / 4) };
+  if (isBuiltin(slug)) return h(BuiltinIcon, { slug, size });
   if (!slug || bad) return h("span", { className: "tc-lt", style: { ...st, fontSize: size * 0.4 }, "aria-hidden": true }, (name || "?").slice(0, 1).toUpperCase());
   return h("img", { src: `${APP}/logo/${encodeURIComponent(slug)}`, alt: "", style: st, loading: "lazy", onError: () => setBad(true) });
 }
@@ -67,19 +69,19 @@ export function useCalendar(t) {
 
 /** Do what the person picked on an offer. Returns "" or an error text. Switch and back change the theme. */
 export async function actOn(t, off, what, current) {
-  const curSlug = (current || "").startsWith("custom-") ? current.slice(7) : "";
+  const curSlug = slugOfColor(current || "");
   if (what === "not-today" || what === "skip" || what === "keep") {
     const r = await t.post(CAL_URL, { answer: { key: off.key, what } });
     return r.ok ? "" : `Could not save: ${errText(r)}`;
   }
   const theme = off.theme;
-  if (what === "switch" && !off.installed) {
+  if (what === "switch" && !off.installed && !isBuiltin(theme)) {
     const prep = await t.post(`${APP}/prepare`, { slugs: [theme] });
     const r = prep.ok ? await t.post("/api/themes/install", { source: { type: "local", path: prep.body.paths[theme] } }) : prep;
     if (!r.ok) return `Could not install the theme: ${errText(r)}`;
     noteInstalled(theme);
   }
-  const color = `custom-${theme}`;
+  const color = colorOf(theme);   // a built-in is picked by its id, like "monokai"
   const r = await t.put("/api/config/theme", { color });
   if (!r.ok) return `Could not switch: ${errText(r)}`;
   await t.post(CAL_URL, { answer: what === "switch" ? { key: off.key, what: "switched", theme, from: curSlug, name: off.name } : { key: off.key, what: "back" } });
@@ -272,6 +274,7 @@ export function RuleDialog({ init, cal, themes, nameOf, onClose, onSave, onDelet
   const sel = (v, set, opts) => h("select", { value: v, onChange: (e) => set(e.target.value) }, opts.map(([a, b]) => h("option", { key: a, value: a }, b)));
   const radio = (id, kids) => h("label", { className: "tc-opt" }, h("input", { type: "radio", name: "tc-when", checked: mode === id, onChange: () => setMode(id) }), ...kids);
   const tabs = [["all", "All installed"], ["fav", "Favorites"], ["remix", "Remixes"], ["made", "Made by you"]];
+  if (themes.some((x) => (x.tabs || []).includes("builtin"))) tabs.push(["builtin", "Built-in"]);
   const ev = kind === "everyday";
   const title = ev ? "Everyday theme" : init.id ? "Edit rule" : "Add a rule";
   return h("div", { className: "tc-shade" }, h("div", { ref: dlg, className: "tc-dlg", role: "dialog", "aria-modal": true, "aria-label": title },

@@ -8,21 +8,25 @@ import { ago } from "./look.mjs";
 import { roving, onRove } from "./a11y.mjs";
 import { ShareState } from "./community.mjs";
 import { MixPic } from "./mine.mjs";
+import { MiniDash, readVars } from "./builtins.mjs";
 
 const h = React.createElement;
 const APP = "/api/apps/crew-themes";
 const KEY = "crew-themes:library-tab";
 const DAY = 86400;
 
-export function Library({ counts, favorites, madeByYou, remixes, installed, imported }) {
-  const [sub, setSub] = useState(() => { try { return localStorage.getItem(KEY) || "made"; } catch { return "made"; } });
+export function Library({ counts, favorites, madeByYou, remixes, installed, imported, builtin }) {
+  const [saved, setSub] = useState(() => { try { return localStorage.getItem(KEY) || "made"; } catch { return "made"; } });
   const go = (id) => { setSub(id); try { localStorage.setItem(KEY, id); } catch { /* private window */ } };
-  const tabs = [["made", "My Themes", counts.made], ["remixes", "My Remixes", counts.remixes], ["installed", "Installed", counts.installed], ["imported", "Imported", counts.imported], ["favs", "Favorites", counts.favs]];
+  // Built-in shows only when the built-in themes' colors could be read (counts.builtin > 0).
+  const tabs = [["made", "My Themes", counts.made], ["remixes", "My Remixes", counts.remixes], ["installed", "Installed", counts.installed], ["imported", "Imported", counts.imported],
+    ...(counts.builtin ? [["builtin", "Built-in", counts.builtin]] : []), ["favs", "Favorites", counts.favs]];
+  const sub = tabs.some(([id]) => id === saved) ? saved : "made";
   return h("div", { className: "lb" },
     h("div", { className: "lb-tabs", role: "tablist", "aria-label": "Library", onKeyDown: onRove }, tabs.map(([id, label, n], i) =>
       h("button", { key: id, role: "tab", "aria-selected": sub === id, tabIndex: roving(i, tabs.findIndex(([x]) => x === sub)), className: sub === id ? "on" : "", onClick: () => go(id) },
         label, n != null && h("small", null, n)))),
-    h("div", { className: "lb-body" }, sub === "favs" ? favorites : sub === "made" ? madeByYou : sub === "remixes" ? remixes : sub === "imported" ? imported : installed));
+    h("div", { className: "lb-body" }, sub === "favs" ? favorites : sub === "made" ? madeByYou : sub === "remixes" ? remixes : sub === "imported" ? imported : sub === "builtin" ? builtin : installed));
 }
 
 // Made by you: each theme from Make your own, with its state, then a card to make another.
@@ -65,6 +69,30 @@ function MadePic({ d, rev }) {
   useEffect(() => setBad(false), [rev, d.state]);
   return h("div", { className: "lb-pic" }, bad ? h("span", { className: "mn-none" }, d.emoji || (d.name || "?")[0])
     : h("img", { src: `${APP}/preview/${d.slug}?v=${rev}`, alt: "", loading: "lazy", onError: () => setBad(true) }));
+}
+
+// Built-in: the themes that come with Kiro Crew, drawn from their own colors (they have no art).
+// Use switches to one; Remix opens the Remix screen with its colors.
+export function BuiltinPage({ list, current, busy, onUse, onRemix }) {
+  const [q, setQ] = useState("");
+  const shown = q ? list.filter((b) => b.name.toLowerCase().includes(q.toLowerCase())) : list;
+  return h("div", { className: "lb-page" },
+    h("div", { className: "lb-bar" },
+      h("input", { className: "ct-search lb-q", type: "search", value: q, onChange: (e) => setQ(e.target.value), placeholder: `Filter ${list.length} built-in themes…`, "aria-label": "Filter built-in themes" })),
+    h("p", { className: "ct-muted lb-hint" }, "These come with Kiro Crew. Remix one to change its colors and fonts; your copy goes to My Remixes."),
+    shown.length ? h("div", { className: "lb-cards bi-cards" }, shown.map((b) => {
+      const v = readVars(b.id), inUse = current === b.id;
+      return h("div", { key: b.id, className: `lb-card bi-card${inUse ? " on" : ""}` },
+        h("div", { className: "bi-pic" }, h(MiniDash, { v: v.dark }), h(MiniDash, { v: v.light })),
+        h("div", { className: "lb-meta" },
+          h("div", { className: "bi-name" }, h("span", { "aria-hidden": true }, b.emoji), h("b", null, b.name),
+            inUse && h("span", { className: "bi-inuse" }, "In use"), h("span", { className: "bi-gap" }),
+            h("span", { className: "bi-sw", role: "img", "aria-label": `${b.name} colors` },
+              ["--bg", "--accent", "--info", "--warn", "--danger"].map((k) => h("i", { key: k, style: { background: v.dark[k] } })))),
+          h("div", { className: "lb-acts bi-acts" },
+            !inUse && h("button", { className: "ct-btn sm", disabled: !!busy, onClick: () => onUse(b), "aria-label": `Use ${b.name}` }, busy === b.slug ? "Switching..." : "Use"),
+            h("button", { className: "ct-btn sm p", onClick: () => onRemix(b), "aria-label": `Remix ${b.name}` }, "✦ Remix"))));
+    })) : h("div", { className: "ct-muted" }, "No built-in theme has that name."));
 }
 
 // Installed: the full page, sized for 100+ themes: gallery and Community themes only.
@@ -194,6 +222,12 @@ export const LIBRARY_STYLE = `
 .lb-pic .mn-none{width:auto;background:none}
 .lb-meta{display:flex;flex-direction:column;gap:4px;padding:9px 10px 11px}.lb-meta .ct-muted{font-size:12.5px}
 .lb-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.bi-cards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.bi-card.on{border:2px solid var(--ct-a)}
+.bi-pic{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;background:var(--ct-h)}
+.bi-name{display:flex;align-items:center;gap:8px;min-width:0}.bi-name b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bi-gap{flex:1}
+.bi-inuse{font-size:12px;color:var(--ct-ok);border:1px solid var(--ct-ok);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.bi-sw{display:flex;flex:none}.bi-sw i{width:12px;height:12px;border-radius:50%;margin-left:-3px;border:2px solid var(--ct-e)}
+.bi-acts{justify-content:flex-end}
 .lb-make{border-style:dashed;background:none;cursor:pointer;color:inherit;font:inherit;text-align:left;justify-content:center;gap:6px;padding:16px;min-height:150px}
 .lb-make:hover{border-color:var(--ct-a)}.lb-make .ct-muted{font-size:12.5px}
 `;

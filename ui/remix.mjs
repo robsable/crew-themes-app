@@ -7,6 +7,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { errText } from "./transport.mjs";
 import { useModal, roving, onRove } from "./a11y.mjs";
 import { noteInstalled } from "./live.mjs";
+import { BuiltinIcon } from "./builtins.mjs";
 import { FontPick, faceFor, FONTPICK_STYLE } from "./fontpick.mjs";
 import { AdvancedColors, JsonPanel, ADVANCED_STYLE, ANCHOR_OF, nameOf, hexOf } from "./advanced.mjs";
 
@@ -101,9 +102,9 @@ function Tour({ onEnd, base, welcome = true }) {
   if (!step) {
     return h("div", { ref: root, className: "rx-tour" }, h("div", { className: "rx-dim" }),
       h("div", { className: "rx-wel", role: "dialog", "aria-modal": "true", "aria-labelledby": "rx-wel-h" },
-        h("img", { src: `${APP}/logo/${base.slug}`, alt: "" }),
+        base.builtin ? h(BuiltinIcon, { slug: base.slug, size: 56 }) : h("img", { src: `${APP}/logo/${base.slug}`, alt: "" }),
         h("h2", { id: "rx-wel-h" }, "Welcome to Remix"),
-        h("p", null, `Make ${base.name} your own: new colors, new fonts, keep the art you like. Nothing changes until you press Save.`),
+        h("p", null, base.builtin ? `Make ${base.name} your own: new colors and new fonts. Nothing changes until you press Save.` : `Make ${base.name} your own: new colors, new fonts, keep the art you like. Nothing changes until you press Save.`),
         h("p", { className: "rx-wm" }, `A quick look around · ${TOUR.length} stops · about a minute`),
         h("div", { className: "rx-wb" },
           h("button", { className: "ct-link ct-muted", onClick: end }, "Skip, I'll explore"),
@@ -323,7 +324,7 @@ export function RemixView({ t, base, edit, installed, busy, setBusy, onDone, onC
   }), [cols, hue]);
   useEffect(() => {
     const id = setTimeout(async () => {
-      const r = await t.post(`${APP}/remix/palette`, { base: base.slug, colors: shown });
+      const r = await t.post(`${APP}/remix/palette`, { base: base.slug, builtin: base.builtin, colors: shown });
       if (r.ok && r.body?.dark) setPal(r.body);
       else if (!r.ok) setMsg({ tone: "danger", text: `Could not load the theme's colors: ${errText(r)}` });
     }, 200);
@@ -418,7 +419,7 @@ export function RemixView({ t, base, edit, installed, busy, setBusy, onDone, onC
 
   const save = async (andUse) => {
     setMsg(null); setBusy("remix");
-    const r = await t.post(`${APP}/remix`, { base: base.slug, name, crewName: crew, colors: shown, vars, fonts, keep });
+    const r = await t.post(`${APP}/remix`, { base: base.slug, builtin: base.builtin, name, crewName: crew, colors: shown, vars, fonts, keep });
     if (!r.ok) { setBusy(""); return setMsg({ tone: "danger", text: errText(r) }); }
     const inst = await t.post("/api/themes/install", { source: { type: "local", path: r.body.path } });
     setBusy("");
@@ -470,7 +471,7 @@ export function RemixView({ t, base, edit, installed, busy, setBusy, onDone, onC
             h(Check, { key: `${m}4`, label: "Button text", value: ratio(hexOf(full[m]["--accent-fg"]), hexOf(full[m]["--accent"])), mode: m }),
           ] : []),
         ])),
-      h("div", null,
+      !base.builtin && h("div", null,
         h("div", { className: "ct-muted", style: { marginBottom: 6 } }, `Keep from ${base.name}`),
         h("div", { className: "rx-keep" },
           h("label", { className: "rx-k on" }, h("input", { type: "checkbox", checked: true, disabled: true }), h("img", { src: `${APP}/logo/${base.slug}`, alt: "" }), "Ghost art and logo"),
@@ -536,7 +537,7 @@ export function RemixView({ t, base, edit, installed, busy, setBusy, onDone, onC
         [["sans", "Text", sans, base.fonts?.[0]], ["mono", "Code", mono, base.fonts?.[1]]].map(([role, label, list, own]) =>
           h(FontPick, { key: role, role, label, list, own, value: fonts[role], onChange: (v) => { setSaved(null); setFonts({ ...fonts, [role]: v }); } })),
         h("div", { className: "ct-muted" }, "Fonts from any theme in the gallery. Their license comes along.")),
-      h("div", { className: "ct-muted" }, "Based on ", h("b", null, base.name), ` ${base.version || ""} ${base.community ? `from Community${base.community.maker ? `, by ${base.community.maker}` : ""}` : "from Kiro Crew Themes"}. The credit and license stay with your copy.`),
+      h("div", { className: "ct-muted" }, "Based on ", h("b", null, base.name), ` ${base.version || ""} ${base.builtin ? "built into Kiro Crew. The credit stays with your copy." : `${base.community ? `from Community${base.community.maker ? `, by ${base.community.maker}` : ""}` : "from Kiro Crew Themes"}. The credit and license stay with your copy.`}`),
       h("div", { className: "rx-btns", "data-tour": "save" },
         h("button", { className: "ct-btn p", disabled: !!busy || name.trim().length < 2, onClick: () => save(true) }, busy === "remix" ? "Saving..." : "Save and use"),
         h("button", { className: "ct-btn", disabled: !!busy || name.trim().length < 2, onClick: () => save(false) }, "Save only"),

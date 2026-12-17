@@ -19,7 +19,8 @@ import { RemixView, REMIX_STYLE, guideWanted } from "./remix.mjs";
 import { C, BTN, PRIMARY, off, ago, STYLE } from "./look.mjs";
 import { MixPic, MINE_STYLE } from "./mine.mjs";
 import { Remixes, REMIXES_STYLE } from "./remixes.mjs";
-import { Library, MadeByYou, InstalledPage, LIBRARY_STYLE } from "./library.mjs";
+import { Library, MadeByYou, InstalledPage, BuiltinPage, LIBRARY_STYLE } from "./library.mjs";
+import { readableBuiltins, builtinBase, builtinOf, colorOf, BuiltinIcon, BUILTIN_STYLE } from "./builtins.mjs";
 import { Settings, SETTINGS_STYLE } from "./settings.mjs";
 import { Surprise, SURPRISE_STYLE, DiceIcon } from "./surprise.mjs";
 import { applyLive, applyLiveSoon, noteInstalled } from "./live.mjs";
@@ -169,16 +170,20 @@ function Updates({ updates, bySlug, busy, onInstall, onPick }) {
 
 // The theme in use, as a small card that leads Home's first row: a gallery theme, a remix, a
 // theme you made, a theme from outside the gallery, or none.
-function InUseCard({ cur, mix, base, mine, other, onPick, onEditMix, onRemixes, onMade }) {
+function InUseCard({ cur, bi, mix, base, mine, other, onPick, onEditMix, onRemixes, onMade }) {
   const txt = (k, name, rest) => h("span", { className: "ct-iu-txt" }, h("span", { className: "ct-muted" }, k),
     h("b", { className: "ct-iu-line" }, name), rest && h("span", { className: "ct-muted ct-iu-line" }, rest));
+  if (bi) return h("div", { className: "ct-iu" },
+    h("div", { className: "ct-iu-main" }, h(BuiltinIcon, { slug: bi.slug, size: 44 }), txt("In use", bi.name, "Comes with Kiro Crew")),
+    h("div", { className: "ct-iu-foot" }, h("span", null),
+      h("button", { className: "ct-btn sm ct-rx", onClick: () => onPick({ kind: "remix", slug: bi.slug }), title: "Make your own version with new colors and fonts" }, h(RemixIcon), "Remix")));
   if (cur) return h("div", { className: "ct-iu" },
     h("button", { className: "ct-iu-main", onClick: () => onPick({ kind: "theme", slug: cur.slug }), title: `Open ${cur.name}` },
       h("img", { src: logo(cur.slug), alt: "" }), txt("In use", cur.name, cur.group)),
     h("div", { className: "ct-iu-foot" }, h(Chips, { colors: cur.palette?.dark }),
       h("button", { className: "ct-btn sm ct-rx", onClick: () => onPick({ kind: "remix", slug: cur.slug }), title: "Make your own version with new colors and fonts" }, h(RemixIcon), "Remix")));
   if (mix) return h("div", { className: "ct-iu" },
-    h("div", { className: "ct-iu-main" }, base ? h("img", { src: logo(base.slug), alt: "" }) : h(MixPic, { mix }),
+    h("div", { className: "ct-iu-main" }, base?.builtin ? h(BuiltinIcon, { slug: base.slug, size: 44 }) : base ? h("img", { src: logo(base.slug), alt: "" }) : h(MixPic, { mix }),
       txt("In use · your remix", mix.name, `A remix of ${mix.basedOn?.name || "a gallery theme"}`)),
     h("div", { className: "ct-iu-foot" },
       base && h("button", { className: "ct-btn sm p", onClick: () => onEditMix(base, mix) }, "Edit"),
@@ -269,13 +274,14 @@ function ShelfRow({ title, cols, installed, onPick }) {
       h("div", { className: "ct-row-sc", ref: box, onScroll: measure }, cols.map((c) => h(ColCard, { key: c.title, c, installed, onPick })))));
 }
 
-function Home({ home, cols, shelves, featured, bySlug, current, updates, onUpdateAll, mixes, names, made, onMade, onEditMix, onRemixes, onLib, onMake, onCommunity, onCollections, calCard, yours, ...rest }) {
+function Home({ home, cols, shelves, featured, bySlug, bases, current, updates, onUpdateAll, mixes, names, made, onMade, onEditMix, onRemixes, onLib, onMake, onCommunity, onCollections, calCard, yours, ...rest }) {
   const nUp = Object.keys(updates || {}).length;
   const [showUp, setShowUp] = useState(false);
   const curSlug = current.startsWith("custom-") ? current.slice(7) : "";
   const byTitle = useMemo(() => new Map((cols || []).map((c) => [c.title, c])), [cols]);
   const cur = bySlug.get(curSlug);
   const mix = !cur && mixes?.get(curSlug);
+  const bi = !curSlug ? builtinOf(`builtin-${current}`) : null;   // a theme that comes with Kiro Crew
   return h("div", { className: "ct-home-pane" },
     nUp > 0 && h("div", { className: "ct-banner-wrap" },
       h("div", { className: "ct-banner" }, `${nUp} theme ${nUp === 1 ? "update" : "updates"} available.`,
@@ -283,7 +289,7 @@ function Home({ home, cols, shelves, featured, bySlug, current, updates, onUpdat
         h("button", { className: "ct-btn sm p", style: { marginLeft: "auto" }, disabled: !!rest.busy, onClick: onUpdateAll }, rest.busy === "*" ? "Updating..." : nUp === 1 ? "Update it" : `Update all ${nUp}`)),
       showUp && h(Updates, { updates, bySlug, busy: rest.busy, onInstall: rest.onInstall, onPick: rest.onPick })),
     h("div", { className: `ct-you${calCard ? " cal" : ""}` },
-      h(InUseCard, { cur, mix, base: mix ? bySlug.get(mix.basedOn?.slug) : null, mine: !cur && !mix ? made?.get(curSlug) : null,
+      h(InUseCard, { cur, bi, mix, base: mix ? (bases || bySlug).get(mix.basedOn?.slug) : null, mine: !cur && !mix ? made?.get(curSlug) : null,
         other: curSlug && !cur && !mix ? names?.[curSlug] || curSlug : "", onPick: rest.onPick, onEditMix, onRemixes, onMade }),
       calCard,
       h(IconRow, { title: "New", area: "new", slugs: (home?.new || []).slice(0, 12), bySlug, onPick: rest.onPick }),
@@ -491,9 +497,13 @@ function Page({ t }) {
   const all = useMemo(() => (cols || []).flatMap((c) => c.themes.map((x) => ({ ...x, group: c.title, internal: !!c.internal || !!x.community?.internal }))), [cols]);
   const bySlug = useMemo(() => new Map(all.map((x) => [x.slug, x])), [all]);
   // Installed counts gallery and Community themes; remixes, themes you made and imports have their own tabs.
-  const libCounts = useMemo(() => ({ remixes: mixes.size, made: made.size,
+  // The themes that come with Kiro Crew whose colors could be read here (none: no Built-in tab).
+  const builtins = useMemo(() => readableBuiltins(), []);
+  // Remix bases: gallery and Community themes, plus the built-ins.
+  const bases = useMemo(() => { const m = new Map(bySlug); for (const b of builtins) m.set(b.slug, builtinBase(b.slug)); return m; }, [bySlug, builtins]);
+  const libCounts = useMemo(() => ({ remixes: mixes.size, made: made.size, builtin: builtins.length,
     installed: have.filter(([s, g]) => g || bySlug.has(s)).length,
-    imported: have.filter(([s, g]) => !g && !bySlug.has(s) && !mixes.has(s) && !made.has(s)).length }), [have, bySlug, mixes, made]);
+    imported: have.filter(([s, g]) => !g && !bySlug.has(s) && !mixes.has(s) && !made.has(s)).length }), [have, bySlug, mixes, made, builtins]);
   const colOf = useMemo(() => new Map((cols || []).flatMap((c) => c.themes.map((x) => [x.slug, c]))), [cols]);
 
   // Open the collection of the theme on screen (and of the one in use) in the tree.
@@ -517,7 +527,7 @@ function Page({ t }) {
 
   const use = async (theme) => {
     setBusy(theme.slug);
-    const color = `custom-${theme.slug}`;
+    const color = colorOf(theme.slug);   // custom-<slug>, or the id of a theme that comes with Kiro Crew
     const r = await t.put("/api/config/theme", { color });
     if (!r.ok) { setBusy(""); return setMsg({ tone: "danger", text: `Could not switch: ${errText(r)}` }); }
     await t.post(`${APP}/history`, { slug: theme.slug, event: "used" });
@@ -688,7 +698,7 @@ function Page({ t }) {
 
   // Theme view neighbors and keys.
   const x = view.kind === "theme" ? bySlug.get(view.slug) : null;
-  const rxBase = view.kind === "remix" ? bySlug.get(view.slug) : null;
+  const rxBase = view.kind === "remix" ? bases.get(view.slug) || null : null;
   const i = x ? all.findIndex((a) => a.slug === x.slug) : -1;
   const prev = i > 0 ? all[i - 1] : null, next = i >= 0 && i < all.length - 1 ? all[i + 1] : null;
   useEffect(() => {
@@ -717,7 +727,7 @@ function Page({ t }) {
   // which opens this page with ?cal=<key>&do=<what>).
   const { cal, reload: reloadCal, send: sendCal } = useCalendar(t);
   const [calBusy, setCalBusy] = useState("");
-  const nameOf = useCallback((s) => bySlug.get(s)?.name || mixes.get(s)?.name || made.get(s)?.name || names[s]
+  const nameOf = useCallback((s) => bySlug.get(s)?.name || builtinOf(s)?.name || mixes.get(s)?.name || made.get(s)?.name || names[s]
     || String(s || "").split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" "), [bySlug, mixes, made, names]);
   const calThemes = useMemo(() => [...installed].map((s) => {
     const tabs = [];
@@ -725,7 +735,9 @@ function Page({ t }) {
     if (mixes.has(s)) tabs.push("remix");
     if (made.has(s)) tabs.push("made");
     return { slug: s, name: nameOf(s), tabs, kind: mixes.has(s) ? "Remix" : made.has(s) ? "My Themes" : colOf.get(s)?.title || "Imported" };
-  }).sort((a, b) => a.name.localeCompare(b.name)), [installed, favs, mixes, made, colOf, nameOf]);
+  }).sort((a, b) => a.name.localeCompare(b.name))
+    // Then the themes that come with Kiro Crew: nothing to install.
+    .concat(builtins.map((b) => ({ slug: b.slug, name: b.name, tabs: ["builtin"], kind: "Built-in" }))), [installed, favs, mixes, made, colOf, nameOf, builtins]);
   const calAct = useCallback(async (off, what) => {
     setCalBusy(what); setMsg(null);
     const err = await actOn(t, off, what, current);
@@ -755,7 +767,7 @@ function Page({ t }) {
   const onHome = tab === "browse" && !x && !rxBase && view.kind !== "theme";
 
   return h("div", { className: "ct" },
-    h("style", null, STYLE + REMIX_STYLE + REMIXES_STYLE + LIBRARY_STYLE + MINE_STYLE + WELCOME_STYLE + SETTINGS_STYLE + SURPRISE_STYLE + STAGE_STYLE + COMMUNITY_STYLE + CALENDAR_STYLE + CALTOUR_STYLE),
+    h("style", null, STYLE + REMIX_STYLE + REMIXES_STYLE + LIBRARY_STYLE + MINE_STYLE + WELCOME_STYLE + SETTINGS_STYLE + SURPRISE_STYLE + STAGE_STYLE + COMMUNITY_STYLE + CALENDAR_STYLE + CALTOUR_STYLE + BUILTIN_STYLE),
     home && !home.welcomed && cols && h(Welcome, { icon: `${APP}/icon?mode=${dark ? "dark" : "light"}`,
       onOk: () => { setHome((hm) => ({ ...hm, welcomed: true })); t.post(`${APP}/welcomed`, {}); } }),
     h("div", { className: "ct-top" },
@@ -798,9 +810,10 @@ function Page({ t }) {
         favorites: h("div", { className: "lb-page" }, h("p", { className: "ct-muted lb-hint" }, "Themes you starred, from the gallery and Community. Press ♡ Favorite on any theme to add it."),
           h(Favorites, { favs, bySlug, ...shared, onOpen: (s) => pick({ kind: "theme", slug: s }) })),
         madeByYou: h(MadeByYou, { t, current, busy, onUse: use, onInstallMade: installMade, onShare: shareFn, onMake: () => setMaking(true) }),
-        remixes: h(Remixes, { t, current, installed, busy, setBusy, setMsg, onUse: use, bySlug, onChanged: loadMine, onShare: shareFn,
+        remixes: h(Remixes, { t, current, installed, busy, setBusy, setMsg, onUse: use, bySlug: bases, onChanged: loadMine, onShare: shareFn,
           onBrowse: () => pick({ kind: "home" }), onEdit: (base, r) => pick({ kind: "remix", slug: base.slug, edit: r }) }),
         installed: h(InstalledPage, { t, current, busy, catalog: cols || [], onUse: use, onInstall: install, onRemove: remove, onUpdateAll: updateAll, onImport: importZip, onOpen: (s) => pick({ kind: "theme", slug: s }), onShare: shareFn }),
+        builtin: h(BuiltinPage, { list: builtins, current, busy, onUse: use, onRemix: (b) => pick({ kind: "remix", slug: b.slug }) }),
         imported: h(InstalledPage, { key: "imp", imported: true, t, current, busy, catalog: cols || [], onUse: use, onInstall: install, onRemove: remove, onUpdateAll: updateAll, onImport: importZip, onOpen: (s) => pick({ kind: "theme", slug: s }), onShare: shareFn }) })
     : tab === "settings" ? h(Settings, { t, current, side, onSide: keepSide, onChanged: loadMine,
         onWelcome: () => setHome((hm) => (hm ? { ...hm, welcomed: false } : hm)),
@@ -821,11 +834,11 @@ function Page({ t }) {
               h(Tree, { cols, shelves, view, open, current, installed, favs, updates, q, onPick: pick, onToggle: toggle }))
           : h("button", { className: "ct-rail", onClick: toggleSide, title: "Show the list of collections and themes", "aria-label": "Show list" }, "Show list ›")),
         rxBase ? h(RemixView, { key: `${rxBase.slug}:${view.edit?.slug || ""}`, t, base: rxBase, edit: view.edit, installed, busy, setBusy, setMsg, onUse: use, guide, setGuide,
-            onDone: () => { loadMine(); }, onCancel: () => { const back = !!view.edit; pick({ kind: "theme", slug: rxBase.slug }); if (back) openLib("remixes"); } })
+            onDone: () => { loadMine(); }, onCancel: () => { const back = !!view.edit; if (rxBase.builtin) return openLib(back ? "remixes" : "builtin"); pick({ kind: "theme", slug: rxBase.slug }); if (back) openLib("remixes"); } })
         : x ? h(ThemeView, { x, col: colOf.get(x.slug), bySlug, prev, next, fav: favs.includes(x.slug), used: used[x.slug], upd: updates[x.slug], trying: !!trial, look, onLook: setLook, onFav: fav, onTry: tryIt, onRemove: remove, onCopy: copy,
             calAdd: h(AddToCalendar, { x, cal, send: sendCal, themes: calThemes, nameOf, setMsg }), ...shared })
           : view.kind === "theme" ? h("div", { className: "ct-empty" }, "That theme is not in the gallery.")
-          : h(Home, { yours: !ed.community, onInstallMade: installMade, libCounts, home: { ...home, favorites: favs }, cols, shelves, featured, bySlug, onLib: openLib, updates, onUpdateAll: updateAll, mixes, names, made, onMade: () => openLib("made"),
+          : h(Home, { yours: !ed.community, onInstallMade: installMade, libCounts, home: { ...home, favorites: favs }, cols, shelves, featured, bySlug, bases, onLib: openLib, updates, onUpdateAll: updateAll, mixes, names, made, onMade: () => openLib("made"),
               onEditMix: (base, r) => pick({ kind: "remix", slug: base.slug, edit: r }), onRemixes: () => openLib("remixes"), onMake: () => setMaking(true), onCommunity: () => setTab("community"), onCollections: () => setTab("cols"),
               calCard: cal && (cal.enabled || cal.offer) ? h(CalendarHomeCard, { cal, nameOf, busy: calBusy, onAct: calAct, onOpen: openCal }) : null, ...shared })),
     h("div", { className: "ct-foot" }, `Crew Themes ${VERSION}`));

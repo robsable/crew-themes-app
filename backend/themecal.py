@@ -256,13 +256,14 @@ def label(r: dict[str, Any]) -> str:
 # ── what to offer today ──────────────────────────────────────────────────
 
 def _installed(slug: str) -> bool:
-    return (gallery.crew_home() / "themes" / slug / "theme.json").is_file()
+    from . import builtins
+    return builtins.is_key(slug) or (gallery.crew_home() / "themes" / slug / "theme.json").is_file()
 
 
 def offer(data: dict[str, Any], current: str, day: dt.date) -> dict[str, Any] | None:
     """The one choice to put in front of the person today, or None.
 
-    ``current`` is the theme slug in use ("" for a built-in theme)."""
+    ``current`` is the theme slug in use (``builtin-<id>`` for a theme that comes with Kiro Crew)."""
     if not data["enabled"]:
         return None
     sw = data.get("switched")

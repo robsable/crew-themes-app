@@ -23,7 +23,7 @@ from typing import Any
 
 from aiohttp import web
 
-from . import addon, community, gallery, history, made, remix, settings, sharecheck, themecal
+from . import addon, builtins, community, gallery, history, made, remix, settings, sharecheck, themecal
 
 try:  # pragma: no cover - import shape depends on the installed gateway
     from kiro_crew.apps.route_registry import AppRoute
@@ -290,8 +290,11 @@ def _in_use_color() -> str | None:
 
 
 def _in_use_slug() -> str:
+    """The slug in use: ``<slug>`` for an installed theme, ``builtin-<id>`` for one that comes with Kiro Crew."""
     c = _in_use_color() or ""
-    return c[7:] if c.startswith("custom-") else ""
+    if c.startswith("custom-"):
+        return c[7:]
+    return builtins.PREFIX + c if builtins.is_key(builtins.PREFIX + c) else ""
 
 
 def _in_use() -> str:
@@ -300,7 +303,7 @@ def _in_use() -> str:
     if color is None:    # another gateway build: the chip just says "Themes"
         return ""
     if not color.startswith("custom-"):
-        return "Default"
+        return builtins.name_of(color) or "Default"
     slug = color[7:]
     try:
         meta = json.loads((history._themes_dir() / slug / "theme.json").read_text(encoding="utf-8"))
@@ -683,10 +686,16 @@ async def handle_history_record(request: web.Request, ctx=None) -> web.Response:
     body = await _json_body(request)
     if isinstance(body, web.Response):
         return body
-    try:
-        entry = await asyncio.to_thread(history.record, str(body.get("slug", "")), str(body.get("event", "")))
-    except ValueError as exc:
-        return _err(str(exc), "bad_event", 400)
+    slug = str(body.get("slug", ""))
+    if builtins.is_key(slug):   # a theme that comes with Kiro Crew: not in Recently used, but it still counts as their pick
+        if body.get("event") != "used":
+            return _err("a built-in theme is not installed or removed", "bad_event", 400)
+        entry = {}
+    else:
+        try:
+            entry = await asyncio.to_thread(history.record, slug, str(body.get("event", "")))
+        except ValueError as exc:
+            return _err(str(exc), "bad_event", 400)
     if body.get("event") == "used" and not body.get("calendar"):
         await asyncio.to_thread(themecal.picked, str(body.get("slug", "")))   # their own pick: the everyday theme now
     return web.json_response({"entry": entry})

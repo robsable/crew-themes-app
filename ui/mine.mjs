@@ -1,6 +1,7 @@
 // Crew Themes ui/mine.mjs - MixPic (a remix's picture: its base's logo beside its own colors) and the
 // styles the Library pages share. The Library itself is ui/library.mjs.
 import React from "react";
+import { isBuiltin, BuiltinIcon } from "./builtins.mjs";
 
 const h = React.createElement;
 const APP = "/api/apps/crew-themes";
@@ -9,7 +10,7 @@ const APP = "/api/apps/crew-themes";
 export function MixPic({ mix, big }) {
   const strip = (cols) => h("span", { className: "mn-strip" }, cols.map((c, i) => h("i", { key: i, style: { background: c } })));
   return h("div", { className: `mn-mix${big ? " big" : ""}`, title: `Remix of ${mix.basedOn?.name || "a gallery theme"}` },
-    mix.basedOn?.slug ? h("img", { src: `${APP}/logo/${mix.basedOn.slug}`, alt: "" }) : h("span", { className: "mn-ph" }),
+    isBuiltin(mix.basedOn?.slug) ? h(BuiltinIcon, { slug: mix.basedOn.slug, size: big ? 94 : 32 }) : mix.basedOn?.slug ? h("img", { src: `${APP}/logo/${mix.basedOn.slug}`, alt: "" }) : h("span", { className: "mn-ph" }),
     h("span", { className: "mn-strips" }, strip(mix.palette?.dark || []), strip(mix.palette?.light || [])));
 }
 

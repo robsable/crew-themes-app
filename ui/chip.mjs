@@ -8,6 +8,7 @@ import * as sdk from "@kirocrew/app-sdk";
 import { rawFetch, errText } from "./transport.mjs";
 import { applyLive } from "./live.mjs";
 import { actOn, offerText, CAL_URL } from "./calendar.mjs";
+import { isBuiltin, builtinOf, colorOf, slugOfColor, BuiltinIcon } from "./builtins.mjs";
 
 const h = React.createElement;
 const APP = "/api/apps/crew-themes";
@@ -45,6 +46,7 @@ const T = { get: (p) => rawFetch(p), post: (p, b) => rawFetch(p, "POST", b), put
 function Icon({ x }) {
   const [bad, setBad] = useState(false);
   const name = x.name || x.slug || "?";
+  if (isBuiltin(x.slug)) return h(BuiltinIcon, { slug: x.slug, size: 22 });
   if (bad) return h("span", { className: "lt", "aria-hidden": true }, name.slice(0, 1).toUpperCase());
   return h("img", { className: "ic", src: `${APP}/logo/${encodeURIComponent(x.slug)}`, alt: "", loading: "lazy", onError: () => setBad(true) });
 }
@@ -82,12 +84,12 @@ export default function ThemesChip({ onClose }) {
   const body = (...kids) => h("div", { className: "ctc" }, h("style", null, CSS), ...kids);
   if (!themes) return body(h("span", { className: "mu" }, "Loading…"));
 
-  const curSlug = cur.startsWith("custom-") ? cur.slice(7) : "";
+  const curSlug = slugOfColor(cur);
   const bySlug = new Map(themes.map((x) => [x.slug, x]));
-  const curName = bySlug.get(curSlug)?.name || curSlug || "Default";
+  const curName = bySlug.get(curSlug)?.name || builtinOf(curSlug)?.name || curSlug || "Default";
   const row = (x, k = "") => h("button", { key: k + x.slug, className: `it${x.slug === curSlug ? " on" : ""}`, disabled: x.slug === curSlug || !!busy, onClick: () => go(x) },
     h(Icon, { x }), h("span", { className: "nm2" }, x.name || x.slug), x.slug === curSlug && h("span", { className: "ck" }, "✓"), busy === x.slug && h("span", { className: "ck" }, "…"));
-  const nameOf = (s) => bySlug.get(s)?.name || s;
+  const nameOf = (s) => bySlug.get(s)?.name || builtinOf(s)?.name || s;
   const today = off && (() => {
     const x = offerText(off, nameOf);
     const act = async (what) => {
@@ -95,7 +97,7 @@ export default function ThemesChip({ onClose }) {
       const err = await actOn(T, off, what, cur);
       setBusy("");
       if (err) return setNote(err);
-      if (what === "switch" || what === "back") setCur(`custom-${off.theme}`);
+      if (what === "switch" || what === "back") setCur(colorOf(off.theme));
       setOff(null);
     };
     const [mainId, mainLabel] = x.main[0];
