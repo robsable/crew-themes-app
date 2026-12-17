@@ -133,7 +133,7 @@ export const STYLE = `
 .ct-banner,.ct-trial{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--ct-r);border:1px solid var(--ct-a);background:var(--ct-e)}
 .ct-trial{position:sticky;top:0;z-index:2}
 .ct-trial span{flex:1}
-.ct-btn.danger{border-color:var(--danger,#c0392b);color:var(--danger,#c0392b)}
+.ct-btn.danger{border-color:var(--danger,#c0392b);color:var(--danger,#c0392b);background:var(--ct-e)}
 .ct-remove{color:var(--ct-m);font-size:12.5px;text-decoration:underline;margin-top:6px}
 .ct-confirm{font-size:12.5px;display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:8px;border:1px solid var(--ct-b);border-radius:var(--ct-rs)}
 .ct-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}

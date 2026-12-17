@@ -507,6 +507,8 @@ function Page({ t }) {
   const builtins = useMemo(() => readableBuiltins(), []);
   // Remix bases: gallery and Community themes, plus the built-ins.
   const bases = useMemo(() => { const m = new Map(bySlug); for (const b of builtins) m.set(b.slug, builtinBase(b.slug)); return m; }, [bySlug, builtins]);
+  // Starter picks counts what the Library's Installed tab lists: installed themes from the catalog (gallery or Community).
+  const nFromCatalog = useMemo(() => [...installed].filter((s) => bySlug.has(s)).length, [installed, bySlug]);
   const libCounts = useMemo(() => ({ remixes: mixes.size, made: made.size, builtin: builtins.length,
     installed: have.filter(([s, g]) => g || bySlug.has(s)).length,
     imported: have.filter(([s, g]) => !g && !bySlug.has(s) && !mixes.has(s) && !made.has(s)).length }), [have, bySlug, mixes, made, builtins]);
@@ -848,7 +850,7 @@ function Page({ t }) {
           : h(Home, { yours: !ed.community, onInstallMade: installMade, libCounts, home: { ...home, favorites: favs }, cols, shelves, featured, bySlug, bases, onLib: openLib, updates, onUpdateAll: updateAll, mixes, names, made, onMade: () => openLib("made"),
               onEditMix: (base, r) => pick({ kind: "remix", slug: base.slug, edit: r }), onRemixes: () => openLib("remixes"), onMake: () => setMaking(true), onCommunity: () => setTab("community"), onCollections: () => setTab("cols"),
               calCard: cal && (cal.enabled || cal.offer) ? h(CalendarHomeCard, { cal, nameOf, busy: calBusy, onAct: calAct, onOpen: openCal }) : null,
-              starter: mineLoaded && home && !home.starterSkipped && installed.size < STARTER_GOAL ? h(StarterPicks, { cols, installed, busy,
+              starter: mineLoaded && home && !home.starterSkipped && nFromCatalog < STARTER_GOAL ? h(StarterPicks, { cols, installed, have: nFromCatalog, busy,
                 onInstall: (picks) => install(picks, false, "Installed. Use one from Library → Installed or pick it on Home."),
                 onSkip: () => { setHome((hm) => ({ ...hm, starterSkipped: true })); t.post(`${APP}/starter-skip`, {}).then((r) => { if (!r.ok) setMsg({ tone: "danger", text: `Could not save Skip: ${errText(r)}` }); }); } }) : null,
               ...shared })),

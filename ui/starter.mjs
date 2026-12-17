@@ -47,24 +47,26 @@ function makeSet(cols, installed, keep, round) {
   return out;
 }
 
-export function StarterPicks({ cols, installed, busy, onInstall, onSkip }) {
-  const have = installed.size;
+export function StarterPicks({ cols, installed, have: haveIn, busy, onInstall, onSkip }) {
+  // Only the Library's Installed tab counts (gallery and Community themes), not remixes, made or imported ones.
+  const have = typeof haveIn === "number" ? haveIn : installed.size;
   const need = Math.max(0, STARTER_GOAL - have);
   const [round, setRound] = useState(0);
   const [picks, setPicks] = useState([]);       // theme objects
   const [note, setNote] = useState("");
   // A pick that is now installed is done: drop it.
-  useEffect(() => { setPicks((ps) => ps.filter((x) => !installed.has(x.slug)).slice(0, need)); }, [installed, need]);
+  useEffect(() => { setPicks((ps) => ps.filter((x) => !installed.has(x.slug))); }, [installed]);
   const tiles = useMemo(() => makeSet(cols, installed, picks, round), [cols, installed, round]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!need || !tiles.length) return null;
   const on = (x) => picks.some((p) => p.slug === x.slug);
   const toggle = (x) => {
     if (on(x)) { setNote(""); return setPicks(picks.filter((p) => p.slug !== x.slug)); }
-    if (picks.length >= need) return setNote(`You need ${need} more. Unpick one to choose ${x.name}.`);
+    // 3 is only what closes the card: any number up to a full set can be picked.
+    if (picks.length >= PER_SET) return setNote(`You can pick up to ${PER_SET} at a time. Unpick one to choose ${x.name}.`);
     setNote("");
     setPicks([...picks, x]);
   };
-  const left = need - picks.length;
+  const left = Math.max(0, need - picks.length);
   const pill = picks.length ? (left ? `${picks.length} picked · ${left} more to go` : `${picks.length} picked`) : `Pick ${need} more`;
   const title = have ? `Pick ${need} more ${need === 1 ? "theme" : "themes"} to start` : `Pick ${STARTER_GOAL} themes to start`;
   const n = picks.length;
