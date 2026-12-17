@@ -1,8 +1,8 @@
 """An optional add-on app that adds theme sources and a share target to Crew Themes.
 
 With no add-on, Crew Themes reads the public themes catalog and has no Community and no Share.
-An add-on app (its name is ADDON_APP) answers ``GET /api/apps/<ADDON_APP>/addon`` with the JSON
-below. The page, not this backend, asks for it (an app's backend may not call another app's
+An add-on is any installed, enabled app named ``crew-themes-<something>`` that answers
+``GET /api/apps/<name>/addon`` with the JSON below (ui/edition.mjs finds it). The page, not this backend, asks for it (an app's backend may not call another app's
 backend), then hands the answer to ``POST /api/apps/crew-themes/addon``, which checks it and keeps it
 in data/addon.json. ``{}`` clears it. Every field is optional:
 
@@ -27,7 +27,6 @@ from typing import Any
 
 from . import gallery
 
-ADDON_APP = "crew-themes-amzn"
 # The public defaults. One constant for the catalog, so a move of the GitHub home is one edit.
 PUBLIC_CATALOG = "https://github.com/robsable/crew-themes-catalog.git"
 PUBLIC_BRANCH = "main"

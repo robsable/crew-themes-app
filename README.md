@@ -35,8 +35,9 @@ uvx --with playwright playwright install chromium
 
 ## Add-ons
 
-Another app can add theme sources, a Community and a share target. It answers
-`GET /api/apps/<add-on>/addon`; see `backend/addon.py` for the fields. With no add-on, the app
+Another app can add theme sources, a Community and a share target. Name it `crew-themes-<something>`
+and have it answer `GET /api/apps/<name>/addon`; Crew Themes finds it by itself. See `backend/addon.py`
+for the fields. With no add-on, the app
 reads the public catalog and has no Community or Share.
 
 ## Development
