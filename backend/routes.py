@@ -708,6 +708,13 @@ async def handle_welcomed(request: web.Request, ctx=None) -> web.Response:
     return web.json_response({"welcomed": True})
 
 
+async def handle_starter_skip(request: web.Request, ctx=None) -> web.Response:
+    if (deny := await _owner(ctx, request, "starter-skip")) is not None:
+        return deny
+    await asyncio.to_thread(history.skip_starter)
+    return web.json_response({"starterSkipped": True})
+
+
 def _settings_view() -> dict[str, Any]:
     return {**settings.summary(), "recent": history.recent_count()}
 
@@ -784,6 +791,7 @@ def register_routes(ctx) -> list[AppRoute]:
         AppRoute(method="POST", path="/favorites", handler=handle_favorite),
         AppRoute(method="POST", path="/history", handler=handle_history_record),
         AppRoute(method="POST", path="/welcomed", handler=handle_welcomed),
+        AppRoute(method="POST", path="/starter-skip", handler=handle_starter_skip),
         AppRoute(method="GET", path="/settings", handler=handle_settings),
         AppRoute(method="POST", path="/settings", handler=handle_settings_set),
         AppRoute(method="POST", path="/settings/action", handler=handle_settings_action),

@@ -23,6 +23,7 @@ import { Library, MadeByYou, InstalledPage, BuiltinPage, LIBRARY_STYLE } from ".
 import { readableBuiltins, builtinBase, builtinOf, colorOf, BuiltinIcon, BUILTIN_STYLE } from "./builtins.mjs";
 import { Settings, SETTINGS_STYLE } from "./settings.mjs";
 import { Surprise, SURPRISE_STYLE, DiceIcon } from "./surprise.mjs";
+import { StarterPicks, STARTER_STYLE, STARTER_GOAL } from "./starter.mjs";
 import { applyLive, applyLiveSoon, noteInstalled } from "./live.mjs";
 import { Stage, SceneThumb, STAGE_STYLE, dashMode } from "./stage.mjs";
 import { CALTOUR_STYLE } from "./caltour.mjs";
@@ -274,7 +275,7 @@ function ShelfRow({ title, cols, installed, onPick }) {
       h("div", { className: "ct-row-sc", ref: box, onScroll: measure }, cols.map((c) => h(ColCard, { key: c.title, c, installed, onPick })))));
 }
 
-function Home({ home, cols, shelves, featured, bySlug, bases, current, updates, onUpdateAll, mixes, names, made, onMade, onEditMix, onRemixes, onLib, onMake, onCommunity, onCollections, calCard, yours, ...rest }) {
+function Home({ home, cols, shelves, featured, bySlug, bases, current, updates, onUpdateAll, mixes, names, made, onMade, onEditMix, onRemixes, onLib, onMake, onCommunity, onCollections, calCard, yours, starter, ...rest }) {
   const nUp = Object.keys(updates || {}).length;
   const [showUp, setShowUp] = useState(false);
   const curSlug = current.startsWith("custom-") ? current.slice(7) : "";
@@ -295,6 +296,7 @@ function Home({ home, cols, shelves, featured, bySlug, bases, current, updates, 
       h(IconRow, { title: "New", area: "new", slugs: (home?.new || []).slice(0, 12), bySlug, onPick: rest.onPick }),
       h(IconRow, { title: "Recently used", area: "rec", slugs: (home?.recent || []).filter((s) => s !== curSlug).slice(0, 12), bySlug, onPick: rest.onPick }),
       h(LibraryCard, { counts: { ...rest.libCounts, favs: (home?.favorites || []).length }, onLib })),
+    starter,
     // No Community (no add-on): your own themes and remixes get the row, with the Make card first.
     yours && h(YourThemesStrip, { made, mixes, bySlug, current, onMake, onLib, onUse: rest.onUse, onInstallMade: rest.onInstallMade,
       installed: rest.installed, busy: rest.busy, onPick: rest.onPick }),
@@ -422,6 +424,7 @@ function Page({ t }) {
   const [shelves, setShelves] = useState(boot ? boot.shelves || [] : []);
   const [featured, setFeatured] = useState(boot ? boot.featured || [] : []);
   const [installed, setInstalled] = useState(new Set());
+  const [mineLoaded, setMineLoaded] = useState(false);   // the installed list was read once (Starter picks waits for it)
   const [current, setCurrent] = useState("");
   const [home, setHome] = useState(boot ? boot.home || null : null);
   const [favs, setFavs] = useState(boot ? boot.home?.favorites || [] : []);
@@ -466,7 +469,7 @@ function Page({ t }) {
     const [th, cfg, hist, mx, md] = await Promise.all([t.get("/api/themes"), t.get("/api/config/theme"), t.get(`${APP}/history`), t.get(`${APP}/remixes`), t.get(`${APP}/made`)]);
     if (mx.ok) setMixes(new Map((mx.body.remixes || []).map((r) => [r.slug, r])));
     if (md.ok) setMade(new Map((md.body.drafts || []).map((d) => [d.slug, d])));
-    if (th.ok) setInstalled(new Set((th.body?.themes || []).map((x) => x.slug)));
+    if (th.ok) { setInstalled(new Set((th.body?.themes || []).map((x) => x.slug))); setMineLoaded(true); }
     if (cfg.ok) setCurrent(cfg.body?.color || cfg.body?.theme_color || "");
     if (hist.ok) {
       const rows = hist.body.themes || [];
@@ -545,7 +548,7 @@ function Page({ t }) {
     setMsg({ tone: "ok", text: `Switched to ${theme.name}.` });
   };
 
-  const install = async (themes, thenUse) => {
+  const install = async (themes, thenUse, doneText) => {
     setMsg(null);
     setBusy(themes.length === 1 ? themes[0].slug : "*");
     const prep = await t.post(`${APP}/prepare`, { slugs: themes.map((x) => x.slug) });
@@ -560,6 +563,7 @@ function Page({ t }) {
     await loadMine();
     if (failed.length) return setMsg({ tone: "danger", text: failed.join("\n") });
     if (thenUse) return use(themes[0]);
+    if (doneText) return setMsg({ tone: "ok", text: doneText });
     setMsg({ tone: "ok", text: themes.length === 1 ? `Installed ${themes[0].name}.` : `Installed ${themes.length} themes.` });
   };
 
@@ -770,7 +774,7 @@ function Page({ t }) {
   const onHome = tab === "browse" && !x && !rxBase && view.kind !== "theme";
 
   return h("div", { className: "ct" },
-    h("style", null, STYLE + REMIX_STYLE + REMIXES_STYLE + LIBRARY_STYLE + MINE_STYLE + WELCOME_STYLE + SETTINGS_STYLE + SURPRISE_STYLE + STAGE_STYLE + COMMUNITY_STYLE + CALENDAR_STYLE + CALTOUR_STYLE + BUILTIN_STYLE),
+    h("style", null, STYLE + REMIX_STYLE + REMIXES_STYLE + LIBRARY_STYLE + MINE_STYLE + WELCOME_STYLE + SETTINGS_STYLE + SURPRISE_STYLE + STAGE_STYLE + COMMUNITY_STYLE + CALENDAR_STYLE + CALTOUR_STYLE + BUILTIN_STYLE + STARTER_STYLE),
     home && !home.welcomed && cols && h(Welcome, { icon: `${APP}/icon?mode=${dark ? "dark" : "light"}`,
       onOk: () => { setHome((hm) => ({ ...hm, welcomed: true })); t.post(`${APP}/welcomed`, {}); } }),
     h("div", { className: "ct-top" },
@@ -843,7 +847,11 @@ function Page({ t }) {
           : view.kind === "theme" ? h("div", { className: "ct-empty" }, "That theme is not in the gallery.")
           : h(Home, { yours: !ed.community, onInstallMade: installMade, libCounts, home: { ...home, favorites: favs }, cols, shelves, featured, bySlug, bases, onLib: openLib, updates, onUpdateAll: updateAll, mixes, names, made, onMade: () => openLib("made"),
               onEditMix: (base, r) => pick({ kind: "remix", slug: base.slug, edit: r }), onRemixes: () => openLib("remixes"), onMake: () => setMaking(true), onCommunity: () => setTab("community"), onCollections: () => setTab("cols"),
-              calCard: cal && (cal.enabled || cal.offer) ? h(CalendarHomeCard, { cal, nameOf, busy: calBusy, onAct: calAct, onOpen: openCal }) : null, ...shared })),
+              calCard: cal && (cal.enabled || cal.offer) ? h(CalendarHomeCard, { cal, nameOf, busy: calBusy, onAct: calAct, onOpen: openCal }) : null,
+              starter: mineLoaded && home && !home.starterSkipped && installed.size < STARTER_GOAL ? h(StarterPicks, { cols, installed, busy,
+                onInstall: (picks) => install(picks, false, "Installed. Use one from Library → Installed or pick it on Home."),
+                onSkip: () => { setHome((hm) => ({ ...hm, starterSkipped: true })); t.post(`${APP}/starter-skip`, {}).then((r) => { if (!r.ok) setMsg({ tone: "danger", text: `Could not save Skip: ${errText(r)}` }); }); } }) : null,
+              ...shared })),
     h("div", { className: "ct-foot" }, `Crew Themes ${VERSION}`));
 }
 

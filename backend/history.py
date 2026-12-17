@@ -174,7 +174,7 @@ def home() -> dict[str, Any]:
     cut = cleared_at()
     fresh = (lambda r: r.get("installed_at", 0) > cut) if cut else (lambda r: True)  # noqa: E731
     recent = [r["slug"] for r in rows if r.get("used_at", 0) > cut] + [r["slug"] for r in rows if r.get("installed") and not r.get("used_at", 0) > cut and fresh(r)]
-    return {"new": new[:24], "recent": recent[:12], "favorites": favorites(), "welcomed": welcomed()}
+    return {"new": new[:24], "recent": recent[:12], "favorites": favorites(), "welcomed": welcomed(), "starterSkipped": starter_skipped()}
 
 
 # ---------------------------------------------------------------------------
@@ -217,3 +217,17 @@ def set_welcomed() -> None:
     with _lock:
         if not welcomed():
             _write("welcome.json", {"at": int(time.time())})
+
+
+# ---------------------------------------------------------------------------
+# Home's Starter picks card ("Pick 3 themes to start"): Skip hides it for good.
+# ---------------------------------------------------------------------------
+def starter_skipped() -> bool:
+    v = _read("starter.json", {})
+    return bool(isinstance(v, dict) and v.get("skipped_at"))
+
+
+def skip_starter() -> None:
+    with _lock:
+        if not starter_skipped():
+            _write("starter.json", {"skipped_at": int(time.time())})
