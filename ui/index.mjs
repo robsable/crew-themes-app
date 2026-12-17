@@ -456,6 +456,9 @@ function Page({ t }) {
   const showSide = narrow ? narrowSide : side;
   const keepSide = (v) => { try { localStorage.setItem(SIDE_KEY, v ? "shown" : "hidden"); } catch { /* private mode */ } setSide(v); };
   const toggleSide = () => (narrow ? setNarrowSide((v) => !v) : keepSide(!side));
+  // Search results show in the list, so typing a search opens it. Not remembered: the next visit
+  // starts the way the person left it.
+  const openSideForSearch = () => (narrow ? setNarrowSide(true) : setSide(true));
   const poll = useRef(null);
   const opened = useRef(false);
 
@@ -785,7 +788,7 @@ function Page({ t }) {
         })),
       h("button", { className: "ct-btn sm p ct-sup ct-tip", disabled: !cols, onClick: () => setSurprise(true), "data-tip": "Surprise me: a theme at random", "aria-label": "Surprise me" },
         h(DiceIcon), h("span", { className: "sp-lbl" }, "Surprise me")),
-      h("input", { className: "ct-search", value: q, onChange: (e) => { setQ(e.target.value); setTab("browse"); }, placeholder: "Search themes…", "aria-label": "Search themes by name, color or collection", disabled: !cols }),
+      h("input", { className: "ct-search", value: q, onChange: (e) => { setQ(e.target.value); setTab("browse"); if (e.target.value.trim()) openSideForSearch(); }, placeholder: "Search themes…", "aria-label": "Search themes by name, color or collection", disabled: !cols }),
       status?.synced && h("button", { className: "ct-upd", title: ed.checkLabel || "Check for new themes now", disabled: !!status.syncing, onClick: sync },
         status.syncing ? "Checking…" : status.checked_at ? `Updated ${ago(status.checked_at)}` : "Check now",
         !status.syncing && h(RefreshIcon))),
