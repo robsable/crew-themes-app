@@ -195,7 +195,10 @@ export const LIBRARY_STYLE = `
 .lb-page{display:flex;flex-direction:column;gap:12px}
 .lb-hint{margin:0;font-size:13px}
 .lb-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lb-q{width:240px;margin-left:0}
-.lb-seg button{font-size:12.5px;padding:4px 11px}.lb-right{margin-left:auto;display:flex;gap:8px}
+.lb-seg button{font-size:12.5px;padding:4px 11px;white-space:nowrap}
+/* On a narrow screen the buttons wrap into rows; 1px gaps over the border color draw the lines between them. */
+.lb-seg{flex-wrap:wrap;max-width:100%;gap:1px;background:var(--ct-b)}.lb-seg button{flex:1 0 auto;background:var(--ct-e)}.lb-seg button+button{border-left:0}
+@media (max-width:560px){.lb-q{width:100%}}.lb-right{margin-left:auto;display:flex;gap:8px}
 .lb-grp{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
 .lb-grp-h{display:flex;gap:8px;align-items:baseline;border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;text-align:left}
 .lb-grp-h small{color:var(--ct-m);font-size:12px}.lb-car{width:10px;color:var(--ct-m)}
