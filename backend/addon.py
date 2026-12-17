@@ -27,7 +27,7 @@ from typing import Any
 
 from . import gallery
 
-ADDON_APP = "crew-themes-amazon"
+ADDON_APP = "crew-themes-amzn"
 # The public defaults. One constant for the catalog, so a move of the GitHub home is one edit.
 PUBLIC_CATALOG = "https://github.com/robsable/crew-themes-catalog.git"
 PUBLIC_BRANCH = "main"

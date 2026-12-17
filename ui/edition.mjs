@@ -7,7 +7,7 @@
 import { rawFetch } from "./transport.mjs";
 
 const APP = "/api/apps/crew-themes";
-export const ADDON = "crew-themes-amazon";
+export const ADDON = "crew-themes-amzn";
 const KEY = "crew-themes:edition";
 
 const PUBLIC = { present: false, community: false, communityName: "Community", share: false, shareTarget: "", reviewName: "",
