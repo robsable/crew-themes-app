@@ -10,7 +10,7 @@ const h = React.createElement;
 const APP = "/api/apps/crew-themes";
 
 function Strip({ colors, label }) {
-  return h("span", { className: "rm-sw", title: label, "aria-label": `${label} colors` },
+  return h("span", { className: "rm-sw", role: "img", title: label, "aria-label": `${label} colors` },
     colors.map((c, i) => h("i", { key: i, style: { background: c || "transparent" } })));
 }
 

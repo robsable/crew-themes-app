@@ -5,6 +5,7 @@
 import React, { useState, useEffect } from "react";
 import { errText } from "./transport.mjs";
 import { ago } from "./look.mjs";
+import { roving, onRove } from "./a11y.mjs";
 import { ShareState } from "./community.mjs";
 import { MixPic } from "./mine.mjs";
 
@@ -18,8 +19,8 @@ export function Library({ counts, favorites, madeByYou, remixes, installed, impo
   const go = (id) => { setSub(id); try { localStorage.setItem(KEY, id); } catch { /* private window */ } };
   const tabs = [["made", "My Themes", counts.made], ["remixes", "My Remixes", counts.remixes], ["installed", "Installed", counts.installed], ["imported", "Imported", counts.imported], ["favs", "Favorites", counts.favs]];
   return h("div", { className: "lb" },
-    h("div", { className: "lb-tabs", role: "tablist", "aria-label": "Library" }, tabs.map(([id, label, n]) =>
-      h("button", { key: id, role: "tab", "aria-selected": sub === id, className: sub === id ? "on" : "", onClick: () => go(id) },
+    h("div", { className: "lb-tabs", role: "tablist", "aria-label": "Library", onKeyDown: onRove }, tabs.map(([id, label, n], i) =>
+      h("button", { key: id, role: "tab", "aria-selected": sub === id, tabIndex: roving(i, tabs.findIndex(([x]) => x === sub)), className: sub === id ? "on" : "", onClick: () => go(id) },
         label, n != null && h("small", null, n)))),
     h("div", { className: "lb-body" }, sub === "favs" ? favorites : sub === "made" ? madeByYou : sub === "remixes" ? remixes : sub === "imported" ? imported : installed));
 }
@@ -84,7 +85,7 @@ export function InstalledPage({ imported = false, t, current, busy, catalog, onU
     const m = await t.get(`${APP}/remixes`); if (m.ok) setMixes(new Map((m.body.remixes || []).map((x) => [x.slug, x])));
     const d = await t.get(`${APP}/made`); if (d.ok) setMade(new Set((d.body.drafts || []).map((x) => x.slug)));
   })(); }, [t, current, rev, busy]);
-  if (err) return h("div", { className: "ct-msg danger" }, err);
+  if (err) return h("div", { role: "alert", className: "ct-msg danger" }, err);
   if (!allRows) return h("div", { className: "ct-muted" }, "Loading...");
   const bySlug = new Map(catalog.flatMap((c) => c.themes).map((x) => [x.slug, x]));
   const own = (r) => !r.in_gallery && !bySlug.has(r.slug);

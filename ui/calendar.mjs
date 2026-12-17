@@ -8,6 +8,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { errText } from "./transport.mjs";
 import { applyLiveSoon, noteInstalled } from "./live.mjs";
 import { CalendarTour, calTourWanted } from "./caltour.mjs";
+import { useModal, roving, onRove } from "./a11y.mjs";
 
 const h = React.createElement;
 const APP = "/api/apps/crew-themes";
@@ -134,7 +135,7 @@ export function CalendarHomeCard({ cal, nameOf, busy, onAct, onOpen }) {
   if (off) {
     const x = offerText(off, nameOf);
     return h("section", { className: "tc-mini ask" }, top("Theme Calendar"),
-      h("div", { className: "tc-ml" }, h(Icon, { slug: off.theme, name: nameOf(off.theme), size: 34 }), h("span", null, h("b", null, x.title))),
+      h("div", { className: "tc-ml st" }, h(Icon, { slug: off.theme, name: nameOf(off.theme), size: 34 }), h("span", null, h("b", null, x.title))),
       h("div", { className: "tc-btns" }, x.main.concat(x.more.slice(0, 1)).map(([id, lab], i) =>
         h("button", { key: id, className: `ct-btn sm${i === 0 ? " p" : ""}`, disabled: !!busy, onClick: () => onAct(off, id), title: id === "switch" ? x.sub : undefined },
           busy === id ? "Working…" : i === 0 && id === "switch" ? "Switch" : lab))));
@@ -162,12 +163,22 @@ function Week({ cal, nameOf, mini, onDay, onEvery }) {
 export function AskCard({ off, nameOf, busy, onAct, onOpen, inline }) {
   const [hide, setHide] = useState(false);
   useEffect(() => setHide(false), [off?.key, off?.kind]);
+  const notToday = () => { setHide(true); if (off.kind === "switch") onAct(off, "not-today"); };
+  // The floating card does not take focus, so Escape (when no pop-up is open) is its "Not today".
+  useEffect(() => {
+    if (!off || hide || inline) return undefined;
+    const k = (e) => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector("[role=dialog][aria-modal=true]")) notToday(); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  });
   if (!off || hide) return null;
   const x = offerText(off, nameOf);
-  return h("div", { className: `tc-ask${inline ? " in" : ""}`, role: inline ? "region" : "dialog", "aria-label": x.title },
+  // A region, not a dialog: it does not block the page. Floating, it is a polite live region, so a
+  // screen reader says it when it shows up.
+  return h("div", { className: `tc-ask${inline ? " in" : ""}`, role: "region", "aria-label": x.title, "aria-live": inline ? undefined : "polite" },
     h("div", { className: "tc-ask-top" }, h(Icon, { slug: off.theme, name: nameOf(off.theme), size: 48 }),
-      h("div", null, h("div", { className: "tc-k" }, x.k), h("h3", null, x.title), h("div", { className: "ct-muted" }, x.sub)),
-      h("button", { className: "tc-x", "aria-label": "Close (not today)", onClick: () => { setHide(true); if (off.kind === "switch") onAct(off, "not-today"); } }, "×")),
+      h("div", null, h("div", { className: "tc-k" }, x.k), h("h2", null, x.title), h("div", { className: "ct-muted" }, x.sub)),
+      h("button", { className: "tc-x", "aria-label": "Close (not today)", onClick: notToday }, "×")),
     h("div", { className: "tc-btns" }, x.main.concat(x.more).map(([id, lab], i) =>
       h("button", { key: id, className: `ct-btn sm${i === 0 ? " p" : ""}`, disabled: !!busy, onClick: () => onAct(off, id) }, busy === id ? "Working…" : lab)),
       !inline && h("button", { className: "ct-link tc-open", onClick: onOpen }, "Calendar ›")));
@@ -216,8 +227,12 @@ export function CalendarPage({ cal, send, themes, nameOf, setMsg, busy, onAct })
       onDelete: dlg.id ? async () => { if (await save({ delete: dlg.id }, "Removed.")) setDlg(null); } : null }));
 }
 
+const KINDS = [["festival", "Festival"], ["date", "Date"], ["weekday", "Weekday"]];
+
 // Add or edit one rule. Closes only with × or Escape.
 export function RuleDialog({ init, cal, themes, nameOf, onClose, onSave, onDelete }) {
+  const dlg = useRef(null);
+  useModal(dlg, ".tc-page");
   const [kind, setKind] = useState(init.kind || "date");
   const [festival, setFestival] = useState(init.festival || "");
   const [weekday, setWeekday] = useState(init.weekday ?? cal.weekday ?? 0);
@@ -259,11 +274,11 @@ export function RuleDialog({ init, cal, themes, nameOf, onClose, onSave, onDelet
   const tabs = [["all", "All installed"], ["fav", "Favorites"], ["remix", "Remixes"], ["made", "Made by you"]];
   const ev = kind === "everyday";
   const title = ev ? "Everyday theme" : init.id ? "Edit rule" : "Add a rule";
-  return h("div", { className: "tc-shade" }, h("div", { className: "tc-dlg", role: "dialog", "aria-modal": true, "aria-label": title },
+  return h("div", { className: "tc-shade" }, h("div", { ref: dlg, className: "tc-dlg", role: "dialog", "aria-modal": true, "aria-label": title },
     h("div", { className: "tc-dlg-h" }, h("h2", null, title), h("button", { className: "tc-x", "aria-label": "Close", onClick: onClose }, "×")),
     ev && h("div", { className: "ct-muted tc-lede" }, "Your theme for days with nothing else planned. When a holiday ends, we'll offer to switch back to it."),
-    !init.id && !ev && h("div", { className: "tc-seg", role: "radiogroup" }, [["festival", "Festival"], ["date", "Date"], ["weekday", "Weekday"]].map(([k, l]) =>
-      h("button", { key: k, role: "radio", "aria-checked": kind === k, className: kind === k ? "on" : "", onClick: () => setKind(k) }, l))),
+    !init.id && !ev && h("div", { className: "tc-seg", role: "radiogroup", "aria-label": "Kind of rule", onKeyDown: onRove }, KINDS.map(([k, l], i) =>
+      h("button", { key: k, role: "radio", "aria-checked": kind === k, tabIndex: roving(i, KINDS.findIndex(([x]) => x === kind)), className: kind === k ? "on" : "", onClick: () => setKind(k) }, l))),
     h("div", { className: "tc-f" },
       kind === "festival" && [h("span", { key: "l" }, "Festival"),
         h("div", { key: "v" }, sel(festival, setFestival, [["", "Pick a festival…"], ...cal.festivals.map((f) => [f.id, `${f.name}${f.next ? ` · ${fmtRange(f.next[0], f.next[1])}` : ""}`])]))],
@@ -283,7 +298,7 @@ export function RuleDialog({ init, cal, themes, nameOf, onClose, onSave, onDelet
           h("input", { value: q, placeholder: "Search", "aria-label": "Search themes", onChange: (e) => setQ(e.target.value) })),
         h("div", { className: "tc-th-ls" }, list.length ? list.map((x) => h("button", { key: x.slug, className: `tc-th-r${x.slug === theme ? " on" : ""}`, onClick: () => setTheme(x.slug) },
           h(Icon, { slug: x.slug, name: x.name, size: 26 }), h("span", null, x.name), h("small", null, x.kind))) : h("div", { className: "ct-muted", style: { padding: 8 } }, "No themes here.")))),
-    err && h("div", { className: "ct-msg danger" }, err),
+    err && h("div", { role: "alert", className: "ct-msg danger" }, err),
     h("div", { className: "tc-dlg-f" }, h("span", { className: "ct-muted" }, ev ? "Picking a theme yourself also sets it." : "It asks first, like every rule."),
       onDelete && h("button", { className: "ct-btn", onClick: onDelete }, "Remove"),
       h("button", { className: "ct-btn", onClick: onClose }, "Cancel"),
@@ -360,7 +375,7 @@ export const CALENDAR_STYLE = `
 .tc-ask{position:fixed;right:22px;bottom:22px;width:min(440px,calc(100vw - 44px));z-index:40;background:var(--ct-e);border:1px solid var(--ct-b);border-radius:14px;box-shadow:0 14px 48px rgba(0,0,0,.28);padding:14px 16px}
 .tc-ask.in{position:static;width:auto;max-width:640px;margin-top:14px;box-shadow:none;border-color:var(--ct-a)}
 .tc-ask-top{display:flex;gap:12px;align-items:flex-start}
-.tc-ask-top h3{margin:2px 0;font-size:18px}
+.tc-ask-top h2{margin:2px 0;font-size:18px}
 .tc-ask-top .ct-muted{font-size:12.5px;line-height:1.4}
 .tc-x{margin-left:auto;flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--ct-b);background:transparent;color:inherit;font-size:15px;cursor:pointer}
 .tc-page{padding:4px 4px 30px;max-width:1180px}
@@ -418,7 +433,7 @@ export const CALENDAR_STYLE = `
 .tc-mini{grid-area:cal;min-width:0;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--ct-b);border-radius:12px;background:var(--ct-e)}
 .tc-mini.ask{border:2px solid var(--ct-a)}
 .tc-mh{display:flex;align-items:center;gap:8px}.tc-mh .tc-open{font-size:12px;white-space:nowrap}
-.tc-ml{display:flex;align-items:center;gap:9px;min-width:0;border:0;background:transparent;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.tc-ml{display:flex;align-items:center;gap:9px;min-width:0;border:0;background:transparent;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}.tc-ml.st{cursor:default}
 .tc-ml>span{min-width:0;display:flex;flex-direction:column}
 .tc-ml small{font-size:11px;color:var(--ct-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tc-ml b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

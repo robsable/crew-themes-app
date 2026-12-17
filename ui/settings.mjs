@@ -5,6 +5,7 @@
 // /api/themes/install, so the normal validator checks it. Installed themes are never edited in place.
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { errText } from "./transport.mjs";
+import { roving, onRove } from "./a11y.mjs";
 import { recentColorCount, clearRecentColors } from "./remix.mjs";
 import { skipCount, clearSkips } from "./surprise.mjs";
 
@@ -76,8 +77,9 @@ export function Settings({ t, current, side, onSide, onChanged, onWelcome, calen
       h("div", { className: "st-it col" },
         h("div", { className: "st-t" }, h("div", null, "Show idle scene after"),
           h("small", null, `For every installed theme${n ? ` (${n} have an idle scene)` : ""}. Kept after updates.`)),
-        h("div", { className: "st-seg", role: "radiogroup", "aria-label": "Show idle scene after" },
-          s.presets.map((c) => h("button", { key: c, role: "radio", "aria-checked": s.idle === c && draft == null, className: s.idle === c && draft == null ? "on" : "",
+        h("div", { className: "st-seg", role: "radiogroup", "aria-label": "Show idle scene after", onKeyDown: onRove },
+          s.presets.map((c, i) => h("button", { key: c, role: "radio", "aria-checked": s.idle === c && draft == null,
+            tabIndex: roving(i, draft == null ? s.presets.indexOf(s.idle) : -1), className: s.idle === c && draft == null ? "on" : "",
             disabled: !!work, onClick: () => pickIdle(c) }, chip(c)))),
         h("div", { className: `st-sl${off ? " off" : ""}` },
           h("input", { type: "range", min: s.min, max: s.max, step: 1, value: val, disabled: !!work || off, "aria-label": "Idle delay in seconds",

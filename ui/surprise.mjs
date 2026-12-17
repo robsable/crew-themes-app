@@ -2,6 +2,7 @@
 // app's own 1-minute try, with Keep it / Go back), roll again, or remix it. "Pick from" narrows
 // the draw; "Not for me" keeps a theme out of later draws (cleared from Settings).
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { useModal, roving, onRove } from "./a11y.mjs";
 
 const h = React.createElement;
 const APP = "/api/apps/crew-themes";
@@ -28,6 +29,8 @@ export function Surprise({ all, cols, installed, used, favs, current, trying, bu
   const [pick, setPick] = useState(null);
   const [rolls, setRolls] = useState([]);        // newest first, this opening only
   const tryBtn = useRef(null);
+  const card = useRef(null);
+  useModal(card);
 
   const choices = useMemo(() => {
     const out = new Set(skip);
@@ -65,7 +68,7 @@ export function Surprise({ all, cols, installed, used, favs, current, trying, bu
   const groups = cols.map((c) => c.title);
   const status = (x) => (installed.has(x.slug) ? (used[x.slug] ? "installed" : "installed, not used yet") : used[x.slug] ? "tried before" : "you have not tried it yet");
   return h("div", { className: "sp-dim", onClick: (e) => e.target === e.currentTarget && onClose() },
-    h("div", { className: "sp-card", role: "dialog", "aria-modal": "true", "aria-labelledby": "sp-h" },
+    h("div", { ref: card, className: "sp-card", role: "dialog", "aria-modal": "true", "aria-labelledby": "sp-h" },
       h("button", { className: "sp-x", onClick: onClose, "aria-label": "Close" }, "✕"),
       pick ? h("button", { className: "sp-pv", onClick: () => { onOpen(pick.slug); onClose(); }, title: `Open the ${pick.name} page` },
         h("img", { src: `${APP}/preview/${pick.slug}`, alt: `${pick.name} in dark and light mode` }))
@@ -82,9 +85,9 @@ export function Surprise({ all, cols, installed, used, favs, current, trying, bu
           h("button", { className: "ct-btn", disabled: choices.length < 2, onClick: () => roll() }, h(DiceIcon), " Roll again"),
           h("button", { className: "ct-btn ct-rx", disabled: !pick, onClick: () => { onRemix(pick.slug); onClose(); } }, "✎ Remix"),
           h("button", { className: "ct-link ct-muted sp-skip", disabled: !pick, onClick: notForMe, title: "Leave it out of later surprises (undo in Settings)" }, "Not for me")),
-        h("div", { className: "sp-fl", role: "radiogroup", "aria-label": "Pick from" },
+        h("div", { className: "sp-fl", role: "radiogroup", "aria-label": "Pick from", onKeyDown: onRove },
           h("b", null, "Pick from"),
-          POOLS.map(([id, label]) => h("button", { key: id, role: "radio", "aria-checked": pool === id, className: pool === id ? "on" : "", onClick: () => setPoolKept(id) }, label)),
+          POOLS.map(([id, label], i) => h("button", { key: id, role: "radio", "aria-checked": pool === id, tabIndex: roving(i, POOLS.findIndex(([x]) => x === pool)), className: pool === id ? "on" : "", onClick: () => setPoolKept(id) }, label)),
           h("select", { className: `sp-sel${pool.startsWith("col:") ? " on" : ""}`, value: pool.startsWith("col:") ? pool : "", "aria-label": "A collection",
             onChange: (e) => setPoolKept(e.target.value || "all") },
             h("option", { value: "" }, "A collection…"), groups.map((g) => h("option", { key: g, value: `col:${g}` }, g)))),

@@ -69,7 +69,7 @@ const fg = (hex) => {   // black or white text on a color, whichever reads bette
 // The sample chat, laid out at the full window size and scaled down with the box.
 function LiveChat({ x, mode }) {
   const [bg, card, acc, text] = x.palette?.[mode] || (mode === "dark" ? ["#111", "#1c1c1c", "#7aa2ff", "#eee"] : ["#f6f6f6", "#fff", "#3355cc", "#111"]);
-  const line = `color-mix(in srgb, ${text} 14%, ${bg})`, mute = `color-mix(in srgb, ${text} 62%, ${bg})`;
+  const line = `color-mix(in srgb, ${text} 14%, ${bg})`, mute = `color-mix(in srgb, ${text} 72%, ${bg})`;   // 72%: muted text still reads (4.5:1) on light themes
   const sans = faceFor("sans", x.fonts?.[0]), mono = faceFor("mono", x.fonts?.[1]);
   const name = (x.name || "").toUpperCase();
   const box = (s) => ({ position: "absolute", boxSizing: "border-box", ...s });

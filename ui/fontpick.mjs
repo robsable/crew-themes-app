@@ -2,7 +2,7 @@
 // sample line are drawn in that font. Font files come from the app's /font route, one per
 // family, loaded the first time they are needed.
 
-import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
+import React, { useState, useEffect, useRef, useLayoutEffect, useId } from "react";
 
 const h = React.createElement;
 const APP = "/api/apps/crew-themes";
@@ -25,6 +25,7 @@ export function faceFor(role, family) {
 
 /** value is the donor theme slug ("" keeps the theme's own font), as the remix recipe stores it. */
 export function FontPick({ role, label, list, own, value, onChange }) {
+  const id = useId();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [at, setAt] = useState(0);
@@ -66,9 +67,10 @@ export function FontPick({ role, label, list, own, value, onChange }) {
   };
 
   return h("div", { className: "rx-row fp" },
-    h("span", { className: "rx-nm" }, label),
-    h("button", { ref: btn, type: "button", className: `fp-btn${open ? " on" : ""}`, "aria-haspopup": "listbox", "aria-expanded": open,
-      "aria-label": `${label} font: ${shown || "the theme's"}`, onClick: () => (open ? setOpen(false) : start()),
+    h("span", { className: "rx-nm", id: `${id}l` }, label),
+    h("button", { ref: btn, id: `${id}b`, type: "button", className: `fp-btn${open ? " on" : ""}`, "aria-haspopup": "listbox", "aria-expanded": open,
+      // Named by what shows: the row label, then the font and "keep" ("Text Lexend keep").
+      "aria-labelledby": `${id}l ${id}b`, onClick: () => (open ? setOpen(false) : start()),
       onKeyDown: (e) => { if (!open && (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ")) { e.preventDefault(); start(); } } },
       h("span", { className: "fp-cur", style: { fontFamily: faceFor(role, shown) } }, shown || "The theme's font"),
       !value && h("span", { className: "fp-keep" }, "keep"),

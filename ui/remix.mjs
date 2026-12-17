@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { errText } from "./transport.mjs";
+import { useModal, roving, onRove } from "./a11y.mjs";
 import { noteInstalled } from "./live.mjs";
 import { FontPick, faceFor, FONTPICK_STYLE } from "./fontpick.mjs";
 import { AdvancedColors, JsonPanel, ADVANCED_STYLE, ANCHOR_OF, nameOf, hexOf } from "./advanced.mjs";
@@ -66,6 +67,8 @@ const TOUR = [
 
 // Step -1 is the welcome card: what Remix is and how long the tour takes, before any spotlight.
 function Tour({ onEnd, base, welcome = true }) {
+  const root = useRef(null);
+  useModal(root, ".rx");
   const [i, setI] = useState(welcome ? -1 : 0);
   const [box, setBox] = useState(null);
   const next = useRef(null);
@@ -96,7 +99,7 @@ function Tour({ onEnd, base, welcome = true }) {
     return () => window.removeEventListener("keydown", k, true);
   });
   if (!step) {
-    return h("div", { className: "rx-tour" }, h("div", { className: "rx-dim" }),
+    return h("div", { ref: root, className: "rx-tour" }, h("div", { className: "rx-dim" }),
       h("div", { className: "rx-wel", role: "dialog", "aria-modal": "true", "aria-labelledby": "rx-wel-h" },
         h("img", { src: `${APP}/logo/${base.slug}`, alt: "" }),
         h("h2", { id: "rx-wel-h" }, "Welcome to Remix"),
@@ -116,7 +119,7 @@ function Tour({ onEnd, base, welcome = true }) {
     else if (vw - (hole.left + hole.width) > W + 24) tip = { top: Math.max(12, hole.top), left: hole.left + hole.width + 12 };
     else tip = { top: Math.max(12, hole.top), left: Math.max(12, hole.left - W - 12) };
   }
-  return h("div", { className: "rx-tour" },
+  return h("div", { ref: root, className: "rx-tour" },
     hole ? h("div", { className: "rx-hole", style: hole }) : h("div", { className: "rx-dim" }),
     h("div", { className: "rx-tip", role: "dialog", "aria-modal": "true", "aria-labelledby": "rx-tip-h", style: { ...tip, width: W } },
       h("div", { className: "rx-tn" }, `${i + 1} of ${TOUR.length}`,
@@ -255,9 +258,11 @@ function Mock({ name, crew, a, p, mode, sansF, monoF }) {
   const c = (v, fb) => p?.[v] || fb;
   const afg = c("--accent-fg", fgOn(a.accent));
   const line = `1px solid ${c("--border", mode === "dark" ? "#ffffff1f" : "#0000001a")}`;
+  // The app's own stand-ins for colors a theme leaves out: made readable on the card, like the theme's own.
+  const card = c("--card", a.card), green = readable("#33AA33", card), red = readable("#CC3333", card);
   return h("div", { className: "rx-mock", "data-mode": mode, "data-var": "--bg", style: { background: c("--bg", a.bg), color: c("--text", a.text), fontFamily: sansF } },
     h("div", { className: "rx-bar", "data-var": "--bg-elevated", style: { borderBottom: `2px solid ${c("--accent", a.accent)}`, background: c("--bg-elevated", mode === "light" ? a.card : "transparent") } },
-      h("span", { "data-var": "--text-strong", style: { color: c("--text-strong", a.text) } }, crew), h("span", { "data-var": "--muted", style: { color: c("--muted", a.text), opacity: p ? 1 : 0.6 } }, mode)),
+      h("span", { "data-var": "--text-strong", style: { color: c("--text-strong", a.text) } }, crew), h("span", { "data-var": "--muted", style: { color: c("--muted", a.text), opacity: p ? 1 : 0.75 } }, mode)),
     h("div", { className: "rx-pad" },
       h("div", { className: "rx-me", "data-var": "--accent", style: { background: c("--accent", a.accent), color: afg } }, h("span", { "data-var": "--accent-fg" }, "Can you tidy up the build script?")),
       h("div", { className: "rx-bot", "data-var": "--card", style: { background: c("--card", a.card), color: c("--card-fg", a.text), border: line } },
@@ -266,12 +271,12 @@ function Mock({ name, crew, a, p, mode, sansF, monoF }) {
           h("span", { "data-var": "--json-key", style: { color: c("--json-key") } }, "const"), " steps = ", h("span", { "data-var": "--json-num", style: { color: c("--json-num") } }, "3"),
           "; log(", h("span", { "data-var": "--json-str", style: { color: c("--json-str") } }, '"tidy"'), ");"),
         h("div", { className: "rx-diff" },
-          h("span", { "data-var": "--diff-add-text", style: { color: c("--diff-add-text", "#3a3"), background: c("--diff-add") } }, "+ 3 steps"),
-          h("span", { "data-var": "--diff-del-text", style: { color: c("--diff-del-text", "#c33"), background: c("--diff-del") } }, "− 1 script"),
-          h("span", { "data-var": "--ok", style: { color: c("--ok", "#3a3") } }, "✓ Tests pass"))),
+          h("span", { "data-var": "--diff-add-text", style: { color: c("--diff-add-text", green), background: c("--diff-add") } }, "+ 3 steps"),
+          h("span", { "data-var": "--diff-del-text", style: { color: c("--diff-del-text", red), background: c("--diff-del") } }, "− 1 script"),
+          h("span", { "data-var": "--ok", style: { color: c("--ok", green) } }, "✓ Tests pass"))),
       h("div", { "data-var": "--muted", style: { color: c("--muted", a.text), opacity: p ? 1 : 0.65, fontSize: 12 } }, "Thinking…")),
     h("div", { className: "rx-in", "data-var": "--card", style: { background: c("--card", a.card), border: line } },
-      h("span", { "data-var": "--muted", style: { color: c("--muted", a.text), opacity: p ? 1 : 0.6 } }, `Message ${name || "Remix"}…`),
+      h("span", { "data-var": "--muted", style: { color: c("--muted", a.text), opacity: p ? 1 : 0.75 } }, `Message ${name || "Remix"}…`),
       h("span", { className: "rx-send", "data-var": "--accent", style: { background: c("--accent", a.accent), color: afg } }, "Send")));
 }
 
@@ -498,8 +503,8 @@ export function RemixView({ t, base, edit, installed, busy, setBusy, onDone, onC
         h("span", { className: "rx-note" }, crew.length > 15 ? `Shown at the top of the sidebar. Long names get cut off there (${crew.length} letters; about 15 fit).` : "Shown at the top of the sidebar.")),
       h("div", { className: "rx-box", "data-tour": "colors" },
         h("div", { className: "rx-h" }, h("b", null, "Colors"),
-          h("span", { className: "rx-mode", role: "radiogroup", "aria-label": "Color settings" },
-            [["basic", "Basic"], ["advanced", "Advanced"]].map(([id, label]) => h("button", { key: id, role: "radio", "aria-checked": cmode === id, className: cmode === id ? "on" : "", onClick: () => setCmode(id) }, label))),
+          h("span", { className: "rx-mode", role: "radiogroup", "aria-label": "Color settings", onKeyDown: onRove },
+            [["basic", "Basic"], ["advanced", "Advanced"]].map(([id, label], i) => h("button", { key: id, role: "radio", "aria-checked": cmode === id, tabIndex: roving(i, cmode === "advanced" ? 1 : 0), className: cmode === id ? "on" : "", onClick: () => setCmode(id) }, label))),
           h("button", { className: `ct-btn sm rx-pk ct-tip${picking ? " p" : ""}`, "aria-pressed": picking, onClick: () => setPicking(!picking),
             "data-tip": picking ? "Stop picking (Esc)" : "Point at any part of the preview to find and edit its color" }, "◎ Pick"),
           h("button", { className: "ct-link ct-muted ct-tip", "data-tip": "Put every color back to the start", onClick: () => { setCols(start); setHue(0); setIdea(""); setVars({ dark: {}, light: {} }); } }, "Reset")),
@@ -510,7 +515,9 @@ export function RemixView({ t, base, edit, installed, busy, setBusy, onDone, onC
           ANCH.map(([k, label]) => h("div", { key: k, className: `rx-row rx-slot${target.m === m && target.k === k ? " pick" : ""}`, onClick: () => setTarget({ m, k }) },
             h("span", { className: "rx-nm" }, label),
             h("input", { type: "color", value: shown[m][k].toLowerCase(), onFocus: () => setTarget({ m, k }),
-              onChange: (e) => { setHue(0); setTarget({ m, k }); set(m, k, e.target.value); remember(e.target.value); }, "aria-label": `${label} (${m})` }),
+              onChange: (e) => { setHue(0); setTarget({ m, k }); set(m, k, e.target.value); remember(e.target.value); },
+              // Tabbing to the color marks its row, as a click on the row does.
+              "aria-label": `${label} (${m})` }),
             h("span", { className: "rx-hex" }, shown[m][k]),
             h("span", { className: "rx-was" }, changed(m, k) ? `was ${start[m][k]}` : "same"))))),
         // Recent colors: the last ones picked by hand, kept on this computer. Click one to put it

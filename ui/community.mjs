@@ -4,6 +4,7 @@
 // see docs/community-plan.md.
 import React, { useState, useEffect, useRef } from "react";
 import * as sdk from "@kirocrew/app-sdk";
+import { useModal } from "./a11y.mjs";
 
 const h = React.createElement;
 const APP = "/api/apps/crew-themes";
@@ -62,7 +63,7 @@ export const countKinds = (themes) => ({ theme: themes.filter((x) => kindOf(x) =
 function CommCard({ x, bySlug, installed, busy, onPick, onInstall, onUse, current }) {
   const inUse = current === `custom-${x.slug}`;
   return h("div", { className: `cm-card ${kindOf(x)}` },
-    h("button", { className: "cm-pic", onClick: () => onPick({ kind: "theme", slug: x.slug }), "aria-label": `Open ${x.name}` },
+    h("button", { className: "cm-pic", onClick: () => onPick({ kind: "theme", slug: x.slug }), "aria-label": `Open ${x.name}, ${kindOf(x) === "remix" ? "Remix" : "Theme"}` },
       h("img", { src: pic(x.slug), alt: "", loading: "lazy" }), h(KindBadge, { x })),
     h("div", { className: "cm-body" },
       // A remix's icon is always its base's, so no second base icon; the badge and "Remix of" say it.
@@ -115,7 +116,7 @@ export function CommunityStrip({ col, bySlug, onAll, onMake, ...rest }) {
   }, [list.length]);
   const go = (d) => box.current?.scrollBy({ left: d * box.current.clientWidth * 0.8, behavior: "smooth" });
   return h("section", { className: "cm-shelf cm-strip" },
-    h("h3", { className: "ct-h4" }, "New in Community", h("span", null, `${counts.theme} ${counts.theme === 1 ? "theme" : "themes"} · ${counts.remix} ${counts.remix === 1 ? "remix" : "remixes"} · made by Kiro Crew users`),
+    h("h2", { className: "ct-h4" }, "New in Community", h("span", null, `${counts.theme} ${counts.theme === 1 ? "theme" : "themes"} · ${counts.remix} ${counts.remix === 1 ? "remix" : "remixes"} · made by Kiro Crew users`),
       h("span", { className: "cm-h-right" },
         h("button", { className: "ct-link cm-all", onClick: onAll }, "See all ›"),
         edge.over && h("span", { className: "ct-arrows" },
@@ -154,6 +155,7 @@ export function CommunityPage({ col, bySlug, onMake, onShare, ...rest }) {
 // ---------------------------------------------------------------------------
 function Dialog({ title, onClose, children, wide }) {
   const box = useRef(null);
+  useModal(box);
   useEffect(() => { box.current?.focus(); const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onClose]);
   // No close on a click outside the box: a stray click, or a text selection dragged past its edge,
   // must not throw away what the person typed. Only ✕ and Escape close it.
@@ -306,6 +308,6 @@ export const COMMUNITY_STYLE = `
 .cm-st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;text-decoration:none;white-space:nowrap}
 .cm-st.review{color:var(--ct-a);border:1px solid var(--ct-a)}
 .cm-st-x{margin-left:6px;padding:0 2px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;opacity:.7}.cm-st-x:hover{opacity:1}
-.cm-st.changes{color:#b26a00;border:1px solid #b26a00}
+.cm-st.changes{color:color-mix(in srgb,#b26a00 75%,var(--text,#1d1b18));border:1px solid #b26a00}
 .cm-st.live{color:var(--ct-ok);border:1px solid var(--ct-ok)}
 `;

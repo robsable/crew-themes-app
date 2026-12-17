@@ -3,6 +3,7 @@
 // this page. It uses the Remix tour's look (the rx-* classes in REMIX_STYLE).
 // It runs once, the first time the Calendar opens; "Take the tour" runs it again.
 import React, { useState, useEffect, useRef } from "react";
+import { useModal } from "./a11y.mjs";
 
 const h = React.createElement;
 const APP = "/api/apps/crew-themes";
@@ -43,6 +44,8 @@ function Where({ everyday }) {
 }
 
 export function CalendarTour({ welcome, everyday, onEnd }) {
+  const root = useRef(null);
+  useModal(root, ".tc-page");
   const steps = STEPS;
   const [i, setI] = useState(welcome ? -1 : 0);
   const [box, setBox] = useState(null);
@@ -80,7 +83,7 @@ export function CalendarTour({ welcome, everyday, onEnd }) {
     return () => window.removeEventListener("keydown", k, true);
   });
   if (!step) {
-    return h("div", { className: "rx-tour" }, h("div", { className: "rx-dim" }),
+    return h("div", { ref: root, className: "rx-tour" }, h("div", { className: "rx-dim" }),
       h("div", { className: "rx-wel", role: "dialog", "aria-modal": "true", "aria-labelledby": "ctt-wel-h" },
         h(CalIcon),
         h("h2", { id: "ctt-wel-h" }, "Welcome to Theme Calendar"),
@@ -101,7 +104,7 @@ export function CalendarTour({ welcome, everyday, onEnd }) {
     i > first && h("button", { className: "ct-btn sm", onClick: () => setI(i - 1) }, "Back"),
     h("button", { ref: next, className: "ct-btn sm p", onClick: () => (last ? end() : setI(i + 1)) }, last ? "Got it" : "Next"));
   if (step.picture) {
-    return h("div", { className: "rx-tour" }, h("div", { className: "rx-dim" }),
+    return h("div", { ref: root, className: "rx-tour" }, h("div", { className: "rx-dim" }),
       h("div", { className: "rx-wel ctt-pic", role: "dialog", "aria-modal": "true", "aria-labelledby": "ctt-tip-h" }, head, h(Where, { everyday }), foot));
   }
   const vw = window.innerWidth, vh = window.innerHeight, W = Math.min(320, vw - 24), pad = 6;
@@ -114,7 +117,7 @@ export function CalendarTour({ welcome, everyday, onEnd }) {
     else if (vw - (hole.left + hole.width) > W + 24) tip = { top: Math.max(12, hole.top), left: hole.left + hole.width + 12 };
     else tip = { top: Math.max(12, hole.top), left: Math.max(12, hole.left - W - 12) };
   }
-  return h("div", { className: "rx-tour" },
+  return h("div", { ref: root, className: "rx-tour" },
     hole ? h("div", { className: "rx-hole", style: hole }) : h("div", { className: "rx-dim" }),
     h("div", { className: "rx-tip", role: "dialog", "aria-modal": "true", "aria-labelledby": "ctt-tip-h", style: { ...tip, width: W } }, head, foot));
 }

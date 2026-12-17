@@ -14,6 +14,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import * as sdk from "@kirocrew/app-sdk";
 import { makeTransport, errText, upload } from "./transport.mjs";
+import { roving, onRove } from "./a11y.mjs";
 import { RemixView, REMIX_STYLE, guideWanted } from "./remix.mjs";
 import { C, BTN, PRIMARY, off, ago, STYLE } from "./look.mjs";
 import { MixPic, MINE_STYLE } from "./mine.mjs";
@@ -195,7 +196,7 @@ function InUseCard({ cur, mix, base, mine, other, onPick, onEditMix, onRemixes, 
 function LibraryCard({ counts, onLib }) {
   const rows = [["made", "✦", "My Themes"], ["remixes", "✎", "My Remixes"], ["installed", "▦", "Installed"], ["favs", "♥", "Favorites"]];
   return h("section", { className: "ct-icard ct-libc" },
-    h("h3", { className: "ct-h4" }, "Library"),
+    h("h2", { className: "ct-h4" }, "Library"),
     rows.map(([id, ic, label]) => h("button", { key: id, className: "ct-libr", onClick: () => onLib(id), title: `Open ${label} in Library` },
       h("i", { className: `ct-libi ${id}`, "aria-hidden": true }, ic), h("span", null, label), h("b", null, counts[id] ?? 0), h("em", { "aria-hidden": true }, "›"))));
 }
@@ -205,7 +206,7 @@ function IconRow({ title, note, slugs, bySlug, onPick, empty, more, area }) {
   const items = slugs.map((s) => bySlug.get(s)).filter(Boolean);
   if (!items.length && !empty) return null;
   return h("section", { className: `ct-icard${area ? ` ${area}` : ""}` },
-    h("h3", { className: "ct-h4" }, title, note && h("span", null, note), more && h("button", { className: "ct-link ct-more-link", onClick: more }, "See all ›")),
+    h("h2", { className: "ct-h4" }, title, note && h("span", null, note), more && h("button", { className: "ct-link ct-more-link", onClick: more }, "See all ›")),
     h("div", { className: "ct-icons" }, items.map((x) => h("button", { key: x.slug, className: "ct-ic", onClick: () => onPick({ kind: "theme", slug: x.slug }), title: x.name },
       h("img", { src: logo(x.slug), alt: "", loading: "lazy" }), h("b", null, x.name), h("small", null, x.group))),
       !items.length && h("div", { className: "ct-ic-empty" }, empty)));
@@ -260,7 +261,7 @@ function ShelfRow({ title, cols, installed, onPick }) {
   }, [measure, cols.length]);
   const go = (dir) => box.current?.scrollBy({ left: dir * box.current.clientWidth * 0.8, behavior: "smooth" });
   return h("section", null,
-    h("h3", { className: "ct-h4" }, title, h("span", null, `${cols.length} ${cols.length === 1 ? "collection" : "collections"}`),
+    h("h2", { className: "ct-h4" }, title, h("span", null, `${cols.length} ${cols.length === 1 ? "collection" : "collections"}`),
       edge.over && h("span", { className: "ct-arrows" },
         h("button", { className: "ct-btn sm", disabled: edge.start, onClick: () => go(-1), "aria-label": `Scroll ${title} left` }, "‹"),
         h("button", { className: "ct-btn sm", disabled: edge.end, onClick: () => go(1), "aria-label": `Scroll ${title} right` }, "›"))),
@@ -761,11 +762,12 @@ function Page({ t }) {
       h("button", { className: "ct-homebtn", onClick: () => { pick({ kind: "home" }); setQ(""); }, title: "Crew Themes home" },
         h("img", { className: "ct-logo", src: `${APP}/icon?mode=${dark ? "dark" : "light"}`, alt: "" }),
         h("h1", null, "Crew Themes")),
-      h("div", { className: "ct-tabs", role: "tablist" },
+      h("div", { className: "ct-tabs", role: "tablist", "aria-label": "Crew Themes", onKeyDown: onRove },
         // Collections open from Home, so Browse stays lit on them.
-        [["browse", "Browse"], ...(ed.community ? [["community", ed.communityName || "Community"]] : []), ["library", "Library"], ["calendar", "Calendar"], ["settings", "Settings"]].map(([id, label]) => {
+        [["browse", "Browse"], ...(ed.community ? [["community", ed.communityName || "Community"]] : []), ["library", "Library"], ["calendar", "Calendar"], ["settings", "Settings"]].map(([id, label], i, all) => {
           const on = tab === id || (id === "browse" && tab === "cols");
-          return h("button", { key: id, role: "tab", "aria-selected": on, className: on ? "on" : "", onClick: () => setTab(id),
+          const sel = all.findIndex(([x]) => tab === x || (x === "browse" && tab === "cols"));
+          return h("button", { key: id, role: "tab", "aria-selected": on, tabIndex: roving(i, sel), className: on ? "on" : "", onClick: () => setTab(id),
             title: id === "library" && nNeed ? `${nNeed} need you: theme updates` : undefined },
             label, id === "library" && nNeed > 0 && h("small", null, nNeed));
         })),

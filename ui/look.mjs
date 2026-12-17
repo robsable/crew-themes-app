@@ -89,7 +89,7 @@ export const STYLE = `
 .ct-btn.p{background:var(--ct-a);color:var(--ct-af);border-color:var(--ct-a);font-weight:600}
 .ct-btn.ct-rx{display:inline-flex;align-items:center;gap:7px}.ct-btn.ct-rx-ic{padding:4px 7px;margin-left:auto}.ct-btn.ct-rx svg{flex:none;color:var(--ct-a)}
 .ct-btn.sm{padding:4px 10px;font-size:12.5px;border-radius:var(--ct-rs)}
-.ct-btn.fav{border-color:#e0607e;color:#e0607e}.ct-btn.fav.on{background:#e0607e;color:#fff}
+.ct-btn.fav{border-color:#e0607e;color:color-mix(in srgb,#e0607e 70%,var(--text,#1d1b18))}.ct-btn.fav.on{background:#c2405f;border-color:#c2405f;color:#fff}
 .ct-link{border:0;background:transparent;padding:0;cursor:pointer;text-align:left}
 .ct-h3{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;font-size:15px}
 .ct-h3 span{color:var(--ct-m);font-weight:400;font-size:13px}

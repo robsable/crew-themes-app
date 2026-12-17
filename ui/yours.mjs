@@ -41,7 +41,7 @@ export function YourThemesStrip({ made, mixes, bySlug, installed, current, busy,
     const art = m.kind === "remix" ? (base ? pic(base) : "") : pic(m.slug);
     const notIn = m.kind === "theme" && (m.d?.state === "new" || !installed?.has(m.slug));
     return h("div", { key: `${m.kind}:${m.slug}`, className: `cm-card ${m.kind}` },
-      h("button", { className: "cm-pic", "aria-label": `Open ${m.name}`,
+      h("button", { className: "cm-pic", "aria-label": `Open ${m.name}, ${m.kind === "remix" ? "Remix" : "Theme"}`,
         onClick: () => (base && bySlug?.get(base) ? onPick({ kind: "theme", slug: base }) : onLib(tab(m))) },
         art && h("img", { src: art, alt: "", loading: "lazy", onError: hide }), h(KindBadge, { kind: m.kind })),
       h("div", { className: "cm-body" },
