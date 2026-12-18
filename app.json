@@ -2,7 +2,7 @@
   "name": "crew-themes",
   "version": "1.2.0",
   "displayName": "Crew Themes",
-  "description": "Browse, try and install Kiro Crew themes from inside the dashboard. Make your own theme with your agent, one step at a time, or remix any theme's colors and fonts.",
+  "description": "Make your own Kiro Crew theme with your agent, one step at a time, or remix any theme's colors and fonts. A Theme Calendar can suggest themes for holidays, special dates and days of the week. Browse and install every theme from inside the dashboard.",
   "author": "Crew Themes contributors",
   "license": "Apache-2.0",
   "minKiroCrewVersion": "0.14.0",
@@ -14,9 +14,9 @@
     "Make your own theme: name it, describe it, and your agent builds it with you. Colors, fonts, theme icon, idle scene, always-on art and Thinking icons each come as a card in the chat. Every option is shown in dark and light.",
     "Pick, tweak, approve: color pickers with live readability checks, plus a ✨ Fix readability button. Pin the options you like and ask for new ones. Nothing moves on until you approve.",
     "Remix: new colors and fonts on any theme, with a live preview and contrast checks. Advanced colors sets any of the theme's 57 colors.",
+    "Theme Calendar: pick themes for holidays, special dates and days of the week. On those days it asks if you want to switch, and never switches by itself.",
     "Scene preview: watch a theme's real idle scene and always-on art, in dark or light, before you install it.",
     "Theme chip under the chat box: switch to a favorite, a recent theme or any installed theme without leaving the chat.",
-    "Theme Calendar: pick themes for holidays, special dates and days of the week. On those days it asks if you want to switch, and never switches by itself.",
     "Surprise me: one button picks a theme you have not tried. Try it for a minute, roll again, or remix it.",
     "Home and Browse: the theme in use, New, Recently used, and every collection on shelves.",
     "Library: My Themes, My Remixes, Installed (filters, updates, sized for 100+ themes), Imported (themes from a .zip or a folder) and Favorites.",
@@ -25,9 +25,9 @@
     "Stays current by itself: it downloads the themes when enabled, then checks for new ones when the copy is over 6 hours old."
   ],
   "useCases": [
-    "Give your crew a new look: try a theme for a minute, then keep it or go back.",
-    "Make one that is truly yours: describe an idea, and build it card by card with your agent in about 20 to 40 minutes.",
-    "Remix a theme you like: new colors and fonts, checked for readability as you go."
+    "Make a theme: describe an idea, and your agent builds it with you card by card in about 20 to 40 minutes.",
+    "Remix a theme: new colors and fonts on any theme you like, with a live preview and readability checks.",
+    "Schedule themes with the Theme Calendar: a theme for each weekday, for holidays and for your own dates. On the day it asks before it switches."
   ],
   "configuration": [
     "Browsing, Remix, Install and Surprise me need a system git (on a Mac, from the Command Line Tools). The themes download from a public GitHub repo when you enable the app.",
@@ -56,19 +56,19 @@
   "heroImageDetailDark": "assets/hero-detail-dark.png",
   "screenshots": [
     "assets/screenshot-make-light.png",
-    "assets/screenshot-home-light.png",
-    "assets/screenshot-calendar-light.png",
-    "assets/screenshot-scene-light.png",
     "assets/screenshot-remix-light.png",
+    "assets/screenshot-calendar-light.png",
+    "assets/screenshot-home-light.png",
+    "assets/screenshot-scene-light.png",
     "assets/screenshot-library-light.png",
     "assets/screenshot-surprise-light.png"
   ],
   "screenshotsDark": [
     "assets/screenshot-make-dark.png",
-    "assets/screenshot-home-dark.png",
-    "assets/screenshot-calendar-dark.png",
-    "assets/screenshot-scene-dark.png",
     "assets/screenshot-remix-dark.png",
+    "assets/screenshot-calendar-dark.png",
+    "assets/screenshot-home-dark.png",
+    "assets/screenshot-scene-dark.png",
     "assets/screenshot-library-dark.png",
     "assets/screenshot-surprise-dark.png"
   ],
