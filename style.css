@@ -365,3 +365,5 @@ a.cm-make:hover{text-decoration:none;border-color:var(--accent);background:var(-
 .cbody .btn{flex:none;white-space:nowrap;padding:8px 12px}
 .cblurb{padding:0 14px 14px;font-size:13.5px;margin:0}
 .cmade{margin-top:-4px}
+
+#get-app code{white-space:normal;overflow-wrap:anywhere}
