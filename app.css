@@ -1,0 +1,18 @@
+/* The app page, on top of the catalog site's style.css. */
+.app main{max-width:1180px;margin:0 auto;padding:24px 20px 40px}
+.app .lead{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:center;margin:8px 0 36px}
+.app .lead h1{font-size:2.4rem;line-height:1.1;margin:.2em 0 .3em}
+.app .lead .tag{font-size:1.1rem}
+.app .lead img,.app .use img,.app video{width:100%;height:auto;border-radius:14px;border:1px solid var(--line,#8883);display:block}
+.app .use{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center;margin:0 0 32px}
+.app .use:nth-of-type(even) .txt{order:2}
+.app .use h3{font-size:1.35rem;margin:.1em 0 .4em}
+.app .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent,#7c5cff);color:#fff;font-weight:700;margin-right:8px}
+.app .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.app .more .card b{display:block;margin-bottom:4px}
+.app .watch{max-width:900px;margin:0 auto 12px}
+.app pre.cmd{white-space:pre-wrap;word-break:break-word}
+.app img.shot-d{display:none}
+html[data-mode=dark] .app img.shot-l{display:none}html[data-mode=dark] .app img.shot-d{display:block}
+@media (max-width:900px){.app .lead,.app .use{grid-template-columns:1fr}.app .use:nth-of-type(even) .txt{order:0}.app .g3{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.app .g3{grid-template-columns:1fr}.app .lead h1{font-size:1.9rem}}

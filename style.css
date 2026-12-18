@@ -1,0 +1,367 @@
+/* Kiro Crew Themes site. Plain CSS, no external fonts or images. Dark by default; html[data-mode=light] is the
+   light look (the header button sets it and remembers it). The only motion: the header ghost sways on hover. */
+:root{--bg:#0d0b1a;--bg2:#0d0b1aee;--panel:#141027;--panel2:#17132b;--side:#15121f;--hover:#221d36;--sel:#2a2350;--pill:#2a2346;
+--line:#2b2550;--line2:#3a3366;--rule:#241f3d;--text:#ecebf5;--strong:#fff;--muted:#b9b5d6;--dim:#8d88ad;--nav:#a9a4c8;
+--accent:#7c5cff;--accent2:#3fb6ff;--soft:#c9b8ff;--kicker:#9d8cff;--glow:#3a2a7a55;--code:#0a0816;--codefg:#9fe3c0;--shadow:#0008;--sw:#fff3}
+html[data-mode=light]{--bg:#f7f5fc;--bg2:#f7f5fcee;--panel:#ffffff;--panel2:#ffffff;--side:#f0edf8;--hover:#e7e2f6;--sel:#ded6fb;--pill:#ece6ff;
+--line:#e1dbf2;--line2:#cfc6ec;--rule:#e4def3;--text:#1d1a2e;--strong:#120f22;--muted:#4f4a6b;--dim:#6f6a8c;--nav:#5a5578;
+--accent:#6a48f0;--accent2:#1d9be0;--soft:#5b44d6;--kicker:#5b44d6;--glow:#c9bbff66;--code:#f3f0fb;--codefg:#2b6b4a;--shadow:#2a1f6b30;--sw:#0002}
+*{box-sizing:border-box}
+html{color-scheme:dark}html[data-mode=light]{color-scheme:light}
+body{margin:0;background:var(--bg) radial-gradient(900px 420px at 12% 0%,var(--glow),transparent 70%) no-repeat;color:var(--text);font:15px/1.5 Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--soft);text-decoration:none}a:hover{text-decoration:underline}
+code,pre,kbd{font-family:ui-monospace,"JetBrains Mono",Menlo,monospace}
+.top{display:flex;align-items:center;gap:14px;padding:12px 48px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--bg2);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;color:var(--strong);font-weight:700;font-size:19px}.brand:hover{text-decoration:none}
+.ghost{width:30px;height:36px;transition:transform .4s ease;transform-origin:50% 80%}.brand:hover .ghost{transform:rotate(-8deg)}
+html[data-mode=light] .ghost{filter:drop-shadow(0 1px 1.5px #0005)}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:22px}.top nav a{color:var(--nav);font-size:14px}.top nav a.on{color:var(--strong)}
+.mode{display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:999px;cursor:pointer}
+.mode svg{width:15px;height:15px}
+footer{color:var(--dim);font-size:13px;padding:30px 48px;border-top:1px solid var(--rule);margin-top:40px}
+.btn{display:inline-block;padding:11px 18px;border-radius:12px;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2));border:0;cursor:pointer;text-align:center;font-family:inherit}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}.btn.ghostly{background:none;border:1px solid var(--line2);color:var(--text)}.btn.wide{display:block;width:100%;margin:10px 0 0}
+.btn.done{background:#1f8f5f}
+.arrow{position:absolute;top:44%;width:42px;height:42px;border-radius:50%;background:#fff;color:#1b1440;border:1px solid #0001;font-size:22px;cursor:pointer;box-shadow:0 6px 18px var(--shadow)}.arrow.l{left:-16px}.arrow.r{right:-16px}
+h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--kicker);margin:30px 0 12px;display:flex}h2 span{margin-left:auto;letter-spacing:0;text-transform:none;font-size:14px;color:var(--nav)}
+/* pictures keep their own shape: width follows the box, height follows the picture, never wider than it was drawn */
+.shot{display:block;width:100%;max-width:100%;height:auto;border-radius:10px;background:var(--code);margin:0 auto}
+/* home */
+.home{padding:0 48px}
+.hero{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);gap:48px;align-items:start;padding:34px 0 0}
+h1{margin:0;font-size:56px;line-height:1.05;letter-spacing:-.02em;color:var(--strong)}.hero h1{white-space:nowrap;margin-top:18px}
+h1 span{background:linear-gradient(90deg,var(--soft),#3fb6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:18px;margin:12px 0 22px}
+.search{position:relative;display:flex;align-items:center;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:4px 12px;max-width:560px}
+.search input{flex:1;background:none;border:0;color:var(--text);font:inherit;font-size:15px;padding:9px 4px;outline:none}.search kbd{font-size:12px;border:1px solid var(--line2);border-radius:6px;padding:2px 6px;color:var(--dim)}
+.hits{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:6px;z-index:9;max-height:360px;overflow:auto;box-shadow:0 10px 30px var(--shadow)}
+.hits a{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;color:var(--text)}.hits a:hover,.hits a.sel{background:var(--sel);text-decoration:none}.hits img{width:30px;height:30px;border-radius:8px}.hits small{color:var(--dim);margin-left:auto}
+.cta{display:flex;gap:10px;margin-top:16px}
+#all{scroll-margin-top:80px}
+.grid.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* a last row with 1 or 2 items stretches them across the row, so no row has a gap */
+.grid.cols3>:last-child:nth-child(3n+1){grid-column:1/-1}
+.grid.cols3>:last-child:nth-child(3n+2){grid-column:span 2}
+/* home: the featured theme's collection under the search, every theme with its name (up to two rows) */
+/* one width and height for every collection, so the page does not shift when the featured theme moves on */
+.spot{margin-top:26px;width:680px;max-width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.spot .hd{display:flex;align-items:baseline;gap:10px;white-space:nowrap;min-width:0}
+.spot .k{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--kicker);font-weight:700}
+.spot h3{margin:0;font-size:20px;color:var(--strong)}.spot .ct{font-size:12px;color:var(--dim)}
+.spot .hd a{margin-left:auto;font-size:13px;font-weight:600}
+.spot p{margin:4px 0 12px;color:var(--nav);font-size:13.5px}
+.spot .ic{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(2,80px);gap:8px 6px}
+.spot .ic a{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--text);text-align:center;min-width:0}
+.spot .ic a:hover{text-decoration:none}.spot .ic a:hover img{outline-color:var(--line2)}
+.spot .ic img{width:48px;height:48px;border-radius:11px;outline:2px solid transparent;outline-offset:2px;transition:outline-color .2s}
+.spot .ic a.on img{outline-color:var(--accent)}
+/* long names take a second line rather than being cut ("Great Pyramid of Giza") */
+.spot .ic span{max-width:100%;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.spot .more{font-size:12px;color:var(--dim);margin-top:8px;min-height:16px}
+/* the 10 second bar under the featured theme: it fills, then the next theme shows; the button beside it pauses */
+.auto{display:flex;align-items:center;gap:8px;margin:6px 6px 0}
+.play{flex:none;display:grid;place-items:center;width:26px;height:26px;padding:0;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--soft);cursor:pointer}
+.play:hover{border-color:var(--accent);color:var(--accent)}
+.play svg{width:12px;height:12px;fill:currentColor}.play .i-play,.play.paused .i-pause{display:none}.play.paused .i-play{display:block}
+.tbar{display:block;flex:1;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+.tbar i{display:block;height:100%;width:0;background:var(--accent)}
+.tbar.run i{width:100%;transition:width 10s linear}
+/* the featured card sits in a box of one shape, the card's top down to just under the scene (every card's crop
+   line is 965-969 px of 1240, docs/cards/crops.json), so nothing moves while the picture loads or the theme changes.
+   Its width comes from the page (the hero's width less the 680 px left column, the gap and the card's padding),
+   never from the picture, which has no size until it arrives. */
+.hero{container-type:inline-size}
+.feat .crop{aspect-ratio:1240/966;width:min(calc(100cqw - 746px), calc((100vh - 230px) * 1.2836), 1240px)}
+@media (max-width:1100px){.feat .crop{width:min(calc(100cqw - 26px), calc((100vh - 230px) * 1.2836), 1240px)}}
+/* the grid's collection cards show six icons, three across */
+.grid.cols3 .col .mos{grid-template-columns:repeat(3,34px)}
+.feat{position:relative;max-width:1100px;justify-self:end;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px}
+.lab{position:absolute;left:24px;top:-12px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;border-radius:99px;padding:4px 11px}
+.nm{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 6px 2px}.nm a{font-size:13px;color:var(--nav)}.nm b{color:var(--strong)}
+.dots{display:flex;gap:5px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line2);cursor:pointer}.dots i.on{background:var(--soft);width:18px;border-radius:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.col{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;color:var(--text)}.col:hover{border-color:var(--accent);text-decoration:none}
+.mos{display:grid;grid-template-columns:repeat(2,34px);gap:4px}.mos img{width:34px;height:34px;border-radius:9px}
+.col b{font-size:16px;color:var(--strong)}.col i,.chip i,details i{font-style:normal;font-size:11px;background:var(--pill);color:var(--soft);border-radius:99px;padding:1px 8px;margin-left:6px}.col small{display:block;color:var(--nav);font-size:12.5px}
+.newest{display:flex;flex-wrap:wrap;gap:16px}.newest a{text-align:center;font-size:12px;color:var(--muted);width:84px}.newest img{width:64px;height:64px;border-radius:15px;display:block;margin:0 auto 5px}
+/* gallery */
+.gallery{padding:0 48px}
+.chips{display:flex;gap:8px;padding:16px 0;flex-wrap:wrap}.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;color:var(--text);cursor:pointer}.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}.chip.on i{background:#ffffff33;color:#fff}
+.stage{display:grid;grid-template-columns:112px minmax(0,1fr) minmax(260px,330px);gap:24px;align-items:start}
+/* every column may shrink, so a big card never pushes the right column off the screen */
+.stage>*{min-width:0}.view .shot{min-width:0}
+.view{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;max-width:1270px}
+.info h1{font-size:34px}.crew{color:var(--kicker);letter-spacing:.12em;font-size:12px;text-transform:uppercase}.info p{color:var(--muted)}.hint{font-size:13px;color:var(--dim)!important}
+/* the other themes in the collection: a rail down the left of the card, icon with its name under it */
+.strip{display:flex;flex-direction:column;gap:10px;padding:4px 6px 12px;overflow-y:auto;max-height:calc(100vh - 150px);position:sticky;top:76px;scrollbar-width:thin}
+.strip a{text-align:center;font-size:12px;line-height:1.25;color:var(--muted);flex:0 0 auto;padding:4px 2px;border-radius:12px;display:block;overflow-wrap:anywhere}
+.strip a:hover{color:var(--strong);text-decoration:none;background:var(--panel)}
+.strip img{width:56px;height:56px;border-radius:14px;display:block;margin:0 auto 5px}
+.strip a.on img{outline:3px solid var(--accent);outline-offset:3px}.strip a.on{color:var(--strong);font-weight:600}
+/* theme page */
+.theme{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:80vh}
+.side{background:var(--side);border-right:1px solid var(--rule);padding:16px 12px;position:sticky;top:59px;height:calc(100vh - 59px);overflow:auto}
+.filter{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:8px 12px;color:var(--text);font:inherit;font-size:13px;margin-bottom:8px}
+details summary{cursor:pointer;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:12px 6px 6px}
+.side a{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:9px;font-size:14px;color:var(--text)}.side a:hover{background:var(--hover);text-decoration:none}.side a.on{background:var(--sel);color:var(--strong)}.side img{width:28px;height:28px;border-radius:8px}
+article{padding:24px 40px;position:relative;max-width:1320px}.crumb{color:var(--dim);font-size:13px;margin:0}.tag{color:var(--muted);margin:4px 0 16px}
+.pn{position:absolute;top:22px;right:40px;display:flex;gap:8px}.pn a{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:6px 12px;font-size:13px;color:var(--text)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.card{max-width:1240px;border:1px solid var(--line);border-radius:14px}
+.how h2{font-size:18px;letter-spacing:0;text-transform:none;color:var(--strong)}.how li{margin:6px 0;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.facts>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}.facts b{display:block;font-size:12px;color:var(--dim);font-weight:500;margin-bottom:4px}
+.sw{display:flex;align-items:center;gap:4px;margin:3px 0}.sw span{width:38px;font-size:12px;color:var(--dim)}.sw .c{width:22px;height:16px;border-radius:4px;border:1px solid var(--sw)}
+.raw pre{white-space:pre-wrap;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12.5px;color:var(--codefg)}
+.doc{max-width:860px;padding:10px 48px}.doc h1{font-size:40px;margin:24px 0 8px}.doc h2{font-size:18px;letter-spacing:0;text-transform:none;color:var(--strong)}.doc li{margin:6px 0}.cols3{columns:3}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1f8f5f;color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;z-index:20}
+@media (max-width:1100px){.stage .strip{flex-direction:row;overflow-x:auto;overflow-y:hidden;max-height:none;position:static;order:-1}.stage .strip a{flex:0 0 84px}.grid.cols3{grid-template-columns:repeat(2,minmax(0,1fr))}.hero,.stage{grid-template-columns:1fr}.hero h1{white-space:normal;font-size:44px}}
+@media (max-width:900px){.theme{grid-template-columns:1fr}.side{position:static;height:auto;max-height:320px}.pn{position:static;margin:8px 0}.home,.gallery,.top,footer{padding-left:20px;padding-right:20px}article{padding:20px}.facts{grid-template-columns:1fr}.top nav{gap:12px}}
+@media (prefers-reduced-motion:reduce){.ghost{transition:none}}
+/* the featured card and the gallery card fit the window's height too, keeping their shape */
+.feat .shot{width:auto;max-width:100%;max-height:min(calc(100vh - 230px),620px)}
+.feat{max-width:900px}
+.view .shot{width:auto;max-width:100%;max-height:calc(100vh - 200px)}
+.view{display:flex;justify-content:center}
+/* the hero's two halves line up: the text is centred against the card, and the card's frame hugs the picture */
+.hero{align-items:center}.hero h1{margin-top:0}
+.feat{width:fit-content;justify-self:end}
+.feat .nm{max-width:100%}
+/* the left side is only as wide as its content, and the card sits right next to it */
+.hero{grid-template-columns:max-content minmax(0,1fr);gap:40px}
+.feat{justify-self:start}
+@media (max-width:1100px){.hero{grid-template-columns:1fr}.feat{justify-self:center}}
+.feat{max-width:none}.feat .shot{max-height:min(calc(100vh - 200px),760px)}
+/* the home page sits in one centred column, so the hero's text and card fill it edge to edge on wide screens */
+.home{max-width:1600px;margin:0 auto}
+.hero{justify-content:space-between}
+/* the featured card is cut just under its scene (crops.json); the frame holds that cut */
+.crop{display:block;overflow:hidden;border-radius:10px;background:var(--code)}
+.crop img{display:block;width:100%;height:auto;max-width:none}
+/* gallery group pills: one row that scrolls sideways, fading at the edges */
+.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scroll-padding:0 40px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 40px),transparent);padding-left:12px;padding-right:40px}
+.chip{flex:none;white-space:nowrap}
+/* the chosen collection's bar in the gallery, and the collection buttons on the install page */
+.gbar{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:18px 0 0}
+.gbar b{display:block;color:var(--strong);font-size:15px}.gbar .hint{margin:4px 0 0}.gbar[hidden]{display:none}
+.allp{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 20px}.allp i{font-style:normal;font-size:11px;color:var(--dim);margin-left:4px}
+/* row1 = one row only, row2 = up to two rows: icons that would wrap past them are left out (hidden rows are 0 tall; row2 spaces rows with padding, not row-gap, so hidden rows add no gap) */
+.newest.row1{display:grid;grid-template-columns:repeat(auto-fill,84px);grid-template-rows:auto;grid-auto-rows:0;column-gap:16px;row-gap:0;overflow:hidden}
+.newest.row2{display:grid;grid-template-columns:repeat(auto-fill,84px);grid-template-rows:auto auto;grid-auto-rows:0;column-gap:16px;row-gap:0;overflow:hidden}.newest.row2 a{padding-bottom:14px}
+.newest.row1 a,.newest.row2 a{width:auto}h2 span a{color:var(--soft)}
+/* "your vibe." and the Browse button follow the featured theme's colors (app.js sets --v1/--v2 and --b1/--b2),
+   fading over a second; with Reduce motion they change at once */
+@property --v1{syntax:"<color>";inherits:true;initial-value:#c9b8ff}@property --v2{syntax:"<color>";inherits:true;initial-value:#3fb6ff}
+@property --b1{syntax:"<color>";inherits:true;initial-value:#7c5cff}@property --b2{syntax:"<color>";inherits:true;initial-value:#3fb6ff}
+.hero{transition:--v1 1s ease,--v2 1s ease,--b1 1s ease,--b2 1s ease}
+.hero h1 span{background-image:linear-gradient(90deg,var(--v1),var(--v2))}
+.hero .cta .btn:first-child{background:linear-gradient(90deg,var(--b1),var(--b2))}
+@media (prefers-reduced-motion:reduce){.hero{transition:none}}
+/* a solid header, so pills and cards scrolling under it don't show through */
+.top{background:var(--bg)}
+/* favorites: a pink heart button that sits beside the main install button */
+:root{--pink:#ff5fa2;--pinkbg:#ff5fa21f;--pinkon:#e0488b}html[data-mode=light]{--pink:#d63384;--pinkbg:#d633841a;--pinkon:#c2256f}
+.fav{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--pinkbg);border:1.5px solid var(--pink);color:var(--pink)}
+.fav:hover{background:var(--pink);color:#fff;filter:none}.fav .h{font-size:19px;line-height:1}
+.fav.on{background:var(--pinkon);border-color:var(--pinkon);color:#fff}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:10px 0 0}.acts .btn{margin:0}.acts .fav{padding:11px 16px}
+/* the collection card, kept quiet: one line of links under the main buttons */
+.gbar{background:none;border:1px dashed var(--line2);border-radius:12px;padding:10px 12px;margin:20px 0 0;font-size:13px}
+.gbar b{display:block;font-size:13px;color:var(--text)}.gbar .hint{display:block}.gbar .gl{display:block;margin-top:6px;color:var(--dim)}
+.lnk{background:none;border:0;padding:0;font:inherit;color:var(--soft);cursor:pointer}.lnk:hover{text-decoration:underline}.lnk.done{color:#1f8f5f}
+.favgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:18px 0}
+.favtile{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--text);text-align:center}
+.favtile:hover{border-color:var(--accent);text-decoration:none}.favtile img{width:64px;height:64px;border-radius:15px}.favtile small{color:var(--dim)}
+/* the collection box's two links stay whole: side by side when they fit, each on its own line when they don't */
+.gbar .gl{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:2px}.gbar .gl>*{white-space:nowrap}
+.gbar .gl i{font-style:normal;color:var(--dim)}
+/* Theme page (Browse): card on the left, never taller than the window; buttons and facts to its right */
+.split{display:grid;grid-template-columns:auto 260px;justify-content:start;gap:24px;align-items:start;margin-top:6px}
+.split .shot{width:auto;max-width:100%;max-height:calc(100vh - 210px);margin:0}
+.split .rc .bar{flex-direction:column;align-items:stretch;gap:10px;margin:0 0 14px}.split .rc .bar .btn{justify-content:center;text-align:center;width:100%;box-sizing:border-box;padding-left:14px;padding-right:14px}
+.split .rc .facts{grid-template-columns:1fr;gap:10px;margin:0}
+@media (max-width:900px){.split{grid-template-columns:1fr}.split .shot{max-height:none;width:100%}}
+/* Gallery: small "open the theme page" icon after the theme name */
+.info h1 .open{display:inline-flex;vertical-align:middle;margin-left:8px;color:var(--dim);opacity:.8}.info h1 .open:hover{color:var(--strong);opacity:1;text-decoration:none}.info h1 .open svg{width:20px;height:20px}
+.info h1 #gName{background:none;color:inherit;-webkit-background-clip:border-box;background-clip:border-box}
+/* Theme page: the page is only as wide as the card + button column, so the prev/next buttons line up with the column's right edge.
+   Text blocks get no say in that width (contain:inline-size) and wrap to it instead. */
+@media (min-width:901px){.theme article{width:fit-content;box-sizing:border-box}.theme article .crumb,.theme article .tag,.theme article .how{contain:inline-size}}
+.welcome .wel-hero{text-align:center;padding:24px 0 6px}.welcome .wel-hero .ghost{width:72px;height:72px}.welcome .wel-hero h1{margin:10px 0 4px}
+.welcome .cta{justify-content:center}
+.hasapp{background:var(--sel);color:var(--text);border-bottom:1px solid var(--line2);padding:8px 48px;font-size:14px;display:flex;gap:12px;align-items:center}.hasapp button{margin-left:auto;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer}
+.doc.welcome{margin:0 auto}
+.welcome .wel-bm{background:var(--sel);border:1px solid var(--line2);border-radius:10px;padding:8px 14px;text-align:center;margin:18px 0 0}
+.welcome .wel-parade{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:26px 0 6px}
+.welcome .wel-parade a{display:block;transition:transform .2s}.welcome .wel-parade img{width:58px;height:58px;border-radius:14px;display:block;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.welcome .wel-parade a:nth-child(odd){transform:translateY(-6px) rotate(-6deg)}.welcome .wel-parade a:nth-child(even){transform:translateY(5px) rotate(5deg)}
+.welcome .wel-parade a:hover{transform:translateY(-10px) scale(1.08)}
+@media (prefers-reduced-motion:reduce){.welcome .wel-parade a{transition:none}}
+.welcome .wel-split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0}
+.welcome .wel-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 18px 12px}.welcome .wel-card.app{border-color:var(--line2);background:var(--sel)}
+.welcome .wel-card ol{padding-left:20px;margin:6px 0}.welcome .wel-card p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.welcome .pill{display:inline-flex;align-items:center;justify-content:center;height:22px;line-height:1;font-size:11px;font-weight:700;letter-spacing:.03em;padding:0 9px;border-radius:999px;background:var(--strong);color:var(--bg);vertical-align:3px;margin-left:6px;white-space:nowrap;box-sizing:border-box}
+.welcome .dim{color:var(--dim);font-size:14px}.welcome .wel-note{text-align:center}
+@media (max-width:700px){.welcome .wel-split{grid-template-columns:1fr}}
+.welcome .wel-short{text-align:center;padding:4px 0 10px}.welcome .wel-short ul{display:inline-block;text-align:left;background:var(--sel);border:1px solid var(--line2);border-radius:12px;padding:12px 20px 12px 36px;margin:6px 0 4px}.welcome .wel-short .cta{justify-content:center}
+.welcome .wel-hero{text-align:center}.welcome .cta{justify-content:center}
+[data-mode="light"] .mode .sun,[data-mode="dark"] .mode .moon,.mode .sun{display:none}[data-mode="dark"] .mode .sun{display:block}
+.install .wel-ghost{width:64px;height:64px;margin-top:22px}
+.install .jump{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 18px}.install .jump a{white-space:nowrap;border:1px solid var(--line2);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--text);text-decoration:none;background:var(--panel)}.install .jump a:hover{background:var(--hover)}
+.install .wel-card{margin:0 0 14px;scroll-margin-top:80px}.install .wel-split{align-items:start}.install .wel-card.wide{grid-column:1 / -1}
+.install .wel-card li{margin:5px 0}.install h2.sec{margin:22px 0 2px}.install .allp{margin:10px 0 4px}.install .cols3{margin:8px 0 4px}
+.top .mode{margin-left:4px}.burger{display:none;align-items:center;justify-content:center;width:34px;height:34px;padding:0;background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:10px;cursor:pointer}.burger svg{width:18px;height:18px}
+.burger path{transition:transform .2s,opacity .2s;transform-origin:12px 12px}.top.open .burger .b1{transform:translateY(5px) rotate(45deg)}.top.open .burger .b2{opacity:0}.top.open .burger .b3{transform:translateY(-5px) rotate(-45deg)}
+@media (max-width:760px){.top{flex-wrap:wrap;gap:10px}.top .mode{margin-left:auto}.burger{display:flex}
+.top nav{display:none;order:5;flex-basis:100%;flex-direction:column;align-items:stretch;gap:2px;margin:4px 0 2px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.top.open nav{display:flex}.top nav a{font-size:16px;padding:10px 12px;border-radius:8px}.top nav a:hover,.top nav a.on{background:var(--sel);text-decoration:none}}
+@media (prefers-reduced-motion:reduce){.burger path{transition:none}}
+.welcome .wel-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.welcome .wel-card{min-width:0;overflow-wrap:anywhere}
+@media (max-width:700px){.welcome .wel-split{grid-template-columns:minmax(0,1fr)}.doc{padding-left:20px;padding-right:20px}}
+.welcome .wel-card{padding:16px 18px 14px}.welcome .wel-card h2{margin:0 0 8px;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}
+.welcome .hic{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;background:var(--strong);color:var(--bg);margin-right:8px;flex:none}.welcome .hic svg{width:19px;height:19px}
+.welcome .wel-card:not(.app) .hic{background:var(--sel);color:var(--strong);border:1px solid var(--line2)}
+.install .allp .btn img,.install .cols3 img{width:22px;height:22px;border-radius:6px;vertical-align:-6px;margin-right:7px}.install .cols3 li{list-style:none;margin:6px 0}.install .cols3{padding-left:0}
+.welcome .wel-card h2{justify-content:flex-start;text-align:left}
+.welcome .wel-card h2 .hic{margin-left:0}.welcome .wel-card h2 .pill{margin-left:8px}
+.int{position:relative;display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;min-width:18px;min-height:18px;margin-left:.35em;border-radius:999px;background:#ff9900;color:#141027;vertical-align:.12em;cursor:help;flex:none;outline-offset:2px}
+.int svg{width:62%;height:62%}
+.int::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;background:var(--strong);color:var(--bg);font:600 12px/1.2 system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:6px 9px;border-radius:7px;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .15s;z-index:20}
+.int:hover::after,.int:focus-visible::after,a:hover .int::after,a:focus-visible .int::after,button:hover .int::after{opacity:1}
+h1 .int{font-size:.45em;vertical-align:.5em}
+@media (prefers-reduced-motion:reduce){.int::after{transition:none}}
+/* Get the Crew Themes app: the install command, with a Copy button under it. */
+.welcome .wel-card h3{margin:12px 0 4px;font-size:15px}
+.welcome .wel-card h3:first-of-type{margin-top:4px}
+.welcome .wel-card pre.cmd{margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--code-bg,rgba(127,127,127,.12));font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.welcome .wel-card p.get{margin-top:10px}
+.welcome .wel-card .btn.sm{padding:4px 12px;font-size:13px}
+.install h2.sec .pill{margin-left:10px}.install h2.sec:first-of-type{margin-top:8px}
+/* "With the Crew Themes app": one outer box holding its two step cards. */
+.install .wel-group{padding:16px 18px 18px}
+.install .wel-group .wel-split{margin-top:10px;gap:14px}
+.install .wel-group .wel-card{background:var(--panel);margin:0;padding:12px 16px}
+.install .wel-group .wel-card h3{margin:0 0 6px;font-size:15.5px}
+/* Install page: a picture of the app under "Install a theme", one per mode; it opens full size. */
+.install .app-shot{display:block;margin-top:10px;border-radius:8px;overflow:hidden;border:1px solid var(--line,rgba(127,127,127,.25))}
+.install .app-shot img{display:block;width:100%;height:auto}
+.install .app-shot.shot-light{display:none}html[data-mode=light] .install .app-shot.shot-light{display:block}html[data-mode=light] .install .app-shot.shot-dark{display:none}
+.install .wel-group .wel-split{align-items:stretch}
+/* Home: collections on shelves (SHELVES in gen_site.py), small 4-column cards, chips that show one shelf. */
+.grid.cols4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.shelfbar{position:sticky;top:57px;z-index:4;background:var(--bg2);backdrop-filter:blur(8px);margin:0 -6px;padding:0 6px}
+.shelfbar .chips{padding:8px 0 10px}
+.shelf h3{display:flex;align-items:baseline;gap:10px;font-size:17px;color:var(--strong);margin:22px 0 10px}
+.shelf h3 span{font-size:12px;color:var(--dim);font-weight:500}
+.shelf[hidden]{display:none}
+.grid.small .col{padding:10px 12px;gap:11px}
+.grid.small .col .mos{grid-template-columns:repeat(2,26px);gap:3px}.grid.small .col .mos img{width:26px;height:26px;border-radius:7px}
+.grid.small .col .mos img:nth-child(n+5){display:none}
+.grid.small .col b{font-size:14.5px}.grid.small .col small{font-size:12px;line-height:1.35}
+.col em.new{font-style:normal;font-size:10.5px;font-weight:700;background:var(--accent);color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px}   /* NEWEST in gen_site.py */
+@media (max-width:1100px){.grid.cols4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.feat .arrow.r{right:6px}.feat .arrow.l{left:6px}.shelfbar{position:static;margin:0;padding:0}}
+@media (max-width:520px){.grid.cols4{grid-template-columns:minmax(0,1fr)}.grid.small .col small{display:none}}
+.col .int::after{left:auto;right:-8px;transform:none}   /* the lock tip opens leftward on cards, so a right-column card does not widen the page */
+@media (max-width:1100px){.hero{grid-template-columns:minmax(0,1fr)}}   /* a wide featured card no longer stretches the hero past small screens */
+/* Phones: the featured card and the spotlight fit the screen (the dots wrap, the card fills the column) */
+@media (max-width:700px){.feat{width:100%;max-width:100%;box-sizing:border-box}.feat .crop{width:100%}.feat .crop img{width:100%;height:auto}
+.feat .nm{flex-wrap:wrap;row-gap:6px}.feat .dots{flex-wrap:wrap;min-width:0;row-gap:5px}
+.spot .hd{flex-wrap:wrap;white-space:normal;row-gap:2px}.spot .ic{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:80px}}
+.shelfbar .chips{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-left:0;padding-right:0;row-gap:8px}   /* home chips wrap: no scroll, so no edge fade */
+/* Home: Have you seen (random themes, two rows, collection name under each; Shuffle deals again).
+   A name still too long for two lines is cut with an ellipsis; the full name shows on hover. */
+h2.hys{display:flex;align-items:center;gap:12px}
+.shuf{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1 inherit;letter-spacing:0;text-transform:none;color:var(--soft);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
+.shuf:hover{border-color:var(--accent)}.shuf svg{width:14px;height:14px}
+.newest.seen a .n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.newest.seen a small{display:block;font-size:10.5px;color:var(--dim);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Keep a word group on one line (the app install command breaks only before its address). */
+.nw{white-space:nowrap}
+pre.cmd{overflow-x:auto}
+.welcome .wel-card pre.cmd{font-size:11.5px}
+/* Install page: collection lists grouped by home page shelf. */
+.install h3.ish{font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin:18px 0 8px}
+.install h3.ish + .allp,.install h3.ish + .cols3{margin-top:0}
+/* Footer: who made it, the Slack channel, and links. */
+footer{display:flex;justify-content:space-between;align-items:center;gap:20px 40px;flex-wrap:wrap}
+footer .fl{display:flex;align-items:center;gap:12px;line-height:1.5}footer .fl img{width:34px;height:34px}footer .fl b{color:var(--strong)}
+footer .fr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+footer .fr i{margin:0 8px;font-style:normal}
+footer .fslack{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--card,transparent)}
+@media (max-width:700px){footer .fr{align-items:flex-start;text-align:left}}
+.install h3.ish + ul.cols3{columns:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 18px;padding-left:0;list-style:none}
+.install h3.ish + ul.cols3 li{margin:3px 0}
+@media (max-width:700px){.install h3.ish + ul.cols3{grid-template-columns:minmax(0,1fr)}}
+footer .fl .fline{display:block}footer .fl > span{display:flex;flex-direction:column;gap:3px}
+footer .fl i{font-style:normal;margin:0 4px}
+footer .fl img.appic{width:40px;height:40px}footer .fl img.kc{width:18px;height:18px;border-radius:5px;vertical-align:-4px;margin-left:2px}
+img.ic-d{display:none}html[data-mode=dark] img.ic-d{display:block}html[data-mode=dark] img.ic-l{display:none}
+.brand img.appic{width:34px;height:34px}html[data-mode=light] .brand img.appic{filter:none}
+.side h4.shf{margin:14px 4px 4px;padding:12px 4px 0;border-top:1px solid var(--rule);font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--strong)}.side h4.shf:first-of-type{margin-top:6px;padding-top:4px;border-top:0}
+main.doc.favs{max-width:none}main.doc.favs .tag{max-width:760px}
+
+/* Install page for wide screens (main.iw): app hero, four ways without the app, one collection list. */
+main.iw{max-width:1440px;margin:0 auto;padding:18px 48px 30px}
+.iw h1{font-size:40px;margin:0 0 6px;color:var(--strong)}.iw .tag{color:var(--muted);margin:0}
+.iw .pill{display:inline-flex;align-items:center;height:22px;font-size:11px;font-weight:700;letter-spacing:.03em;padding:0 9px;border-radius:999px;background:var(--strong);color:var(--bg)}
+.iw .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0;scroll-margin-top:80px}
+.iw .card h3{margin:0 0 8px;font-size:16px;color:var(--strong);display:flex;align-items:center;gap:8px}
+.iw .card ol,.iw .card ul{padding-left:20px;margin:6px 0}.iw .card li{margin:5px 0}.iw .card p{color:var(--muted);font-size:14px;margin:6px 0 0}
+.iw .hic{display:inline-flex;flex:none;width:30px;height:30px;border-radius:9px;align-items:center;justify-content:center;background:var(--sel);color:var(--strong);border:1px solid var(--line2)}.iw .hic svg{width:18px;height:18px}
+.iw pre.cmd{margin:6px 0;padding:9px 12px;border-radius:8px;background:var(--code,rgba(127,127,127,.12));color:var(--codefg,inherit);font-size:12.5px;white-space:pre-wrap}
+.iw .nw{white-space:nowrap}.iw .btn.sm{padding:5px 12px;font-size:13px}
+.iw .app-shot{margin:0;border-radius:12px;border-color:var(--line2);box-shadow:var(--shadow)}
+.iw h2.sec{margin:34px 0 4px;scroll-margin-top:80px}.iw .dim{color:var(--dim);font-size:14px;margin:0 0 14px}
+.iw .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.iw .ishelves{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px 28px}
+.iw .ishelf h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:14px 0 6px}
+.iw .crow{display:flex;align-items:center;gap:9px;padding:4px 0;border-top:1px solid var(--rule);font-size:14px}
+.iw .crow img{width:24px;height:24px;border-radius:7px}.iw .crow b{font-weight:600;color:var(--strong)}.iw .crow i{font-style:normal;color:var(--dim);font-size:12px}
+.iw .crow .act{margin-left:auto;display:flex;gap:6px}.iw .crow .act a,.iw .crow .act button{font:inherit;font-size:12.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--accent);cursor:pointer;white-space:nowrap}
+.iw .crow .act a:hover,.iw .crow .act button:hover{background:var(--hover);text-decoration:none}.iw .crow .act .done{color:var(--strong)}
+.iw .ah{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px;align-items:center;background:var(--sel);border:1px solid var(--line2);border-radius:20px;padding:30px 34px;scroll-margin-top:80px}
+.iw .ahtop{display:flex;align-items:center;gap:14px;margin-bottom:10px}.iw .ahtop img{width:64px;height:64px}
+.iw .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 14px;padding:0;list-style:none;counter-reset:s}
+.iw .steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 46px;position:relative;font-size:14.5px;min-height:46px;line-height:1.35;margin:0}
+.iw .steps li::before{content:counter(s);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.iw .ah details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}.iw .ah details p{color:var(--muted);margin:6px 0}
+.iw .ah summary{cursor:pointer;font-weight:600;color:var(--strong);text-transform:none;letter-spacing:0;font-size:14.5px}
+@media (max-width:1100px){.iw .ah{grid-template-columns:minmax(0,1fr)}.iw .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){main.iw{padding:14px 18px}.iw .g4,.iw .steps{grid-template-columns:minmax(0,1fr)}.iw .ah{padding:18px}.iw h1{font-size:30px}}
+main.iw h2.sec,main.iw h2.sec:first-of-type{margin:40px 0 4px;font-size:15px}main.iw > .card{max-width:none}
+.iw .steps li::before{top:9px;transform:none}
+
+/* Community: community.html and the Community theme pages (t/<slug>.html), built by _build/gen_community.py */
+.cm{max-width:1240px;margin:0 auto;padding:26px 28px 60px}
+.cm h1{font-size:40px;margin:0;color:var(--strong)}.cm .tag{margin:4px 0 0}
+.cm-hd{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:8px}.cm-hd .grow{flex:1 1 420px}
+.cm-make{display:flex;gap:14px;align-items:center;border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px 16px;max-width:520px}
+.cm-make img{width:40px;height:40px;flex:none}.cm-make b{color:var(--strong)}.cm-make p{margin:2px 0 0;color:var(--dim);font-size:13px}
+a.cm-make{text-decoration:none;color:inherit;transition:border-color .15s,background .15s}a.cm-make b{color:var(--accent)}
+a.cm-make:hover{text-decoration:none;border-color:var(--accent);background:var(--hover)}
+/* make.html: how to make a theme with the app */
+.make .ah{align-items:start}.make .ah .steps{grid-template-columns:minmax(0,1fr)}.make h2.mk-h,main.iw.make h2.mk-h:first-of-type{margin:6px 0 4px}
+.mk-parts{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mk-parts li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0}
+.mk-parts b{display:block;color:var(--strong);font-size:14.5px}.mk-parts span{color:var(--muted);font-size:13.5px;line-height:1.35}
+.make .mk-g{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:22px}.make .mk-g .card{margin:0;max-width:none}.make .mk-g li{margin:5px 0}
+@media (max-width:1100px){.make .mk-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.make .mk-g,.mk-parts{grid-template-columns:minmax(0,1fr)}}
+.csec h2{margin:26px 0 12px;font-size:20px;color:var(--strong)}.csec[hidden]{display:none}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:1100px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.cgrid{grid-template-columns:1fr}.cm{padding:18px 14px 40px}.cm h1{font-size:32px}}
+.ccard{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2);display:flex;flex-direction:column}
+.cpic{position:relative;display:block;background:#16161b;aspect-ratio:1200/450}.cpic img{width:100%;height:100%;object-fit:contain;display:block}
+.cbdg{position:absolute;top:10px;right:10px;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;padding:6px 9px;border-radius:999px;white-space:nowrap}
+.cbdg.cth{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff}
+.cbdg.crx{background:var(--bg);color:var(--accent);border:1.5px dashed var(--accent)}
+.cbdg.inl{position:static;display:inline-block;vertical-align:middle;font-size:12px;margin-left:6px}
+.cbody{display:flex;gap:12px;padding:12px 14px;align-items:center}
+.cbody > img{width:44px;height:44px;border-radius:11px;flex:none}
+.cbody .grow{flex:1;min-width:0}
+.cbody .nm{display:block;font-weight:700;color:var(--strong);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbody .by{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbody .btn{flex:none;white-space:nowrap;padding:8px 12px}
+.cblurb{padding:0 14px 14px;font-size:13.5px;margin:0}
+.cmade{margin-top:-4px}
