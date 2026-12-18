@@ -66,9 +66,9 @@ to switch; it never switches by itself. One press and the theme is in use.
 
 ![A short walkthrough: making a theme with your agent, remixing High Tide, and adding a Theme Calendar rule, then switching to the holiday theme](assets/walkthrough.gif)
 
-[Watch the walkthrough as a video (MP4, 54 s)](assets/walkthrough.mp4)
+[Watch the walkthrough as a video (MP4 with music, 54 s)](assets/walkthrough.mp4)
 
-<sub>Recorded from the app's real interface with made-up sample data. No AI model ran; the chat card is a still.</sub>
+<sub>Recorded from the app's real interface with made-up sample data. No AI model ran; the chat card is a still. The music was made for this video.</sub>
 
 ## Install
 
