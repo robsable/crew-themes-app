@@ -34,16 +34,7 @@ is one button, and going back is one more.
 
 ## Top 3 use cases
 
-### 1. Give your crew a new look
-
-You want something that fits your mood or the season. Open a collection, open a
-theme and watch its idle scene play in dark or light. Press **Try it** to use it
-for a minute, then **Keep it** or **Go back**. **Surprise me** picks one you have
-not tried.
-
-![A theme page showing the theme's idle scene preview in dark and light, with its colors, collection and the Try it and Install and use buttons](assets/screenshot-scene-light.png)
-
-### 2. Make a theme that is truly yours
+### 1. Make a theme
 
 You have an idea, like a theme for your hobby or your team. Press **Make your
 own theme**, give it a name and describe it. Your agent builds it with you in a
@@ -53,14 +44,31 @@ tweak or ask for new ones. It takes about 20 to 40 minutes.
 
 ![A colors card in a Kiro Crew chat: several color options for a new theme, each shown in dark and light, with readability checks](assets/screenshot-make-light.png)
 
-### 3. Remix a theme you like
+### 2. Remix a theme
 
-You like a theme but want other colors or a different font. Press **Remix** on
-it. Change the colors and fonts with a live preview beside you; readability
-checks tell you when text gets hard to read. Save it and it lands in
-**Library → My Remixes**.
+You like a theme but want other colors or a different font. Open it and press
+**Remix**. Start from an idea (Warmer, Softer, Bolder and more), then fine-tune
+the colors and fonts with a live preview beside you; readability checks tell
+you when text gets hard to read. **Save and use** puts it in use and keeps it
+in **Library → My Remixes**.
 
-![The Remix page: Advanced colors on the left, a live preview of the remixed theme in dark and light on the right](assets/screenshot-remix-light.png)
+![The Remix page: colors and ideas on the left, a live preview of the remixed theme in dark and light on the right](assets/screenshot-remix-light.png)
+
+### 3. Schedule themes with the Theme Calendar
+
+Pick a theme for each day of the week, for holidays and festivals, or for your
+own dates, like a birthday or a trip. On the day, Crew Themes asks if you want
+to switch; it never switches by itself. One press and the theme is in use.
+
+![The Theme Calendar: a theme for each weekday, a list of dates and festivals, and a card asking whether to switch to today's holiday theme](assets/screenshot-calendar-light.png)
+
+## Watch it
+
+![A short walkthrough: making a theme with your agent, remixing High Tide, and adding a Theme Calendar rule, then switching to the holiday theme](assets/walkthrough.gif)
+
+[Watch the walkthrough as a video (MP4, 54 s)](assets/walkthrough.mp4)
+
+<sub>Recorded from the app's real interface with made-up sample data. No AI model ran; the chat card is a still.</sub>
 
 ## Install
 
