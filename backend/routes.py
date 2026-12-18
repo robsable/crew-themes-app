@@ -209,6 +209,8 @@ async def handle_logo(request: web.Request, ctx=None) -> web.Response:
         f = await asyncio.to_thread(made.file_path, slug, "branding/logo.svg")
         mine = f is not None
     if f is None:
+        f = await asyncio.to_thread(remix.logo_path, slug)
+    if f is None:
         return _err("no logo", "not_found", 404)
     return web.FileResponse(f, headers={**SVG_HEADERS, "Cache-Control": "no-cache"} if mine else SVG_HEADERS)
 

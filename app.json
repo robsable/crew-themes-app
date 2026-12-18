@@ -5,7 +5,7 @@
   "description": "Browse, try and install Kiro Crew themes from inside the dashboard. Make your own theme with your agent, one step at a time, or remix any theme's colors and fonts.",
   "author": "Crew Themes contributors",
   "license": "Apache-2.0",
-  "minKiroCrewVersion": "0.13.0",
+  "minKiroCrewVersion": "0.14.0",
   "tags": [
     "themes",
     "appearance"
@@ -22,7 +22,7 @@
     "Library: My Themes, My Remixes, Installed (filters, updates, sized for 100+ themes), Imported (themes from a .zip or a folder) and Favorites.",
     "Export and import any theme as a .zip, and copy a link to any theme's page.",
     "Settings: when idle scenes appear (10 seconds to 16 minutes, or off).",
-    "Stays current by itself: it loads the themes on first use and checks for new ones every 6 hours."
+    "Stays current by itself: it downloads the themes when enabled, then checks for new ones when the copy is over 6 hours old."
   ],
   "useCases": [
     "Give your crew a new look: try a theme for a minute, then keep it or go back.",
@@ -30,7 +30,7 @@
     "Remix a theme you like: new colors and fonts, checked for readability as you go."
   ],
   "configuration": [
-    "Browsing, Remix, Install and Surprise me need git. The themes load from a public GitHub repo, the first time you open the app.",
+    "Browsing, Remix, Install and Surprise me need a system git (on a Mac, from the Command Line Tools). The themes download from a public GitHub repo when you enable the app.",
     "Make also needs uv (the uvx command) and Chromium for Playwright: run uvx --with playwright playwright install chromium once.",
     "Make runs in a Kiro Crew agent chat. Nothing else to set up."
   ],

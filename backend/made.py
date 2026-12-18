@@ -12,7 +12,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from . import gallery
+from . import gallery, safecopy
 
 # Files the skills keep next to a draft that are not part of the pack.
 SKIP = {"community.json", "check-report.json", "idle-originals.json"}
@@ -38,7 +38,7 @@ def _draft(slug: str) -> Path | None:
 def _files(d: Path):
     for f in sorted(d.rglob("*")):
         rel = f.relative_to(d)
-        if f.is_symlink() or any(p.startswith(".") for p in rel.parts) or rel.name in SKIP:
+        if safecopy.linked(f, d) or any(p.startswith(".") for p in rel.parts) or rel.name in SKIP:
             continue
         if f.is_file():
             yield f, rel

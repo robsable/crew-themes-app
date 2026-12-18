@@ -66,19 +66,50 @@ def clone_dir() -> Path:
     return data_dir() / "gallery"
 
 
-def _env() -> dict[str, str]:
-    home = Path.home()
-    extra = [str(home / ".toolbox" / "bin"), "/opt/homebrew/bin", "/usr/local/bin"]
-    path = os.pathsep.join(extra + os.environ.get("PATH", "/usr/bin:/bin").split(os.pathsep))
-    # Never prompt: a prompt would hang the gateway thread until the timeout.
-    return {**os.environ, "PATH": path, "GIT_TERMINAL_PROMPT": "0",
-            "GIT_SSH_COMMAND": os.environ.get("GIT_SSH_COMMAND", "ssh -o BatchMode=yes")}
+NO_GIT = ("Crew Themes needs a system git (on a Mac, the one from the Command Line Tools: "
+          "xcode-select --install). Install it, then click Try again.")
+NO_SANDBOX = "Kiro Crew could not run git safely on this computer, so the themes were not checked. Try again later."
+
+
+# Settings git would otherwise take from the clone's own .git/config, which a chat session can write.
+SAFE_CONFIG = ["-c", "protocol.ext.allow=never", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false"]
+
+
+def _env(git: str) -> dict[str, str]:
+    # Only the gateway's allowlisted location hints (no tokens or cloud keys), PATH cut to the
+    # system folders (so the hook scan and ssh are the system ones too), and never prompt: a
+    # prompt would hang the gateway thread until the timeout.
+    from kiro_crew.apps.backend_sdk import minimal_env
+    path = os.pathsep.join(dict.fromkeys([os.path.dirname(git), "/usr/bin", "/bin"]))
+    return minimal_env(PATH=path, GIT_TERMINAL_PROMPT="0", GIT_SSH_COMMAND="ssh -o BatchMode=yes")
+
+
+def _run_git(args: list[str], cwd: Path | None = None, *, text: bool = True) -> "subprocess.CompletedProcess[Any]":
+    """Run one git call inside Kiro Crew's sandbox, the same way chat sessions are sandboxed.
+
+    The gallery folder is in the app's data folder, which a chat session can write, so git
+    there must not obey settings a session could plant: the system git only (never PATH),
+    run sandboxed, with every config-defined hook turned off and no ext:: transport. If the
+    sandbox or the hook scan is unavailable, git does not run at all (no direct fallback).
+    """
+    from kiro_crew.apps.backend_sdk import (GitHookScanError, SandboxUnavailableError, git_hook_disable_args,
+                                            run_sandboxed, trusted_git_bin)
+    git = trusted_git_bin()
+    if git is None:
+        raise RuntimeError(NO_GIT)
+    env = _env(git)
+    where = cwd or data_dir()     # a clone has no repository yet; it runs in the data folder
+    try:
+        hooks = git_hook_disable_args(where, env=env)
+        return run_sandboxed([git, *SAFE_CONFIG, *hooks, *args], env=env, cwd=where,
+                             capture_output=True, text=text, timeout=GIT_TIMEOUT)
+    except (SandboxUnavailableError, GitHookScanError) as exc:
+        raise RuntimeError(NO_SANDBOX) from exc
 
 
 def _git(*args: str, cwd: Path | None = None) -> str:
     # No ext:: remotes, whatever the URL says (add-on URLs are ssh:// or https:// only, see addon.py).
-    proc = subprocess.run(["git", "-c", "protocol.ext.allow=never", *args], cwd=cwd, env=_env(), capture_output=True,
-                          text=True, timeout=GIT_TIMEOUT, check=False)
+    proc = _run_git(list(args), cwd)
     if proc.returncode != 0:
         out = (proc.stderr or proc.stdout).strip()
         if _is_auth_error(out):
@@ -256,8 +287,11 @@ def details() -> dict[str, dict[str, Any]]:
         return _details["data"]
     out: dict[str, dict[str, Any]] = {}
     for p in packs():
-        d = clone_dir() / p["source"]["subdirectory"]
         tagline, fonts = "", []
+        d = _inside(clone_dir() / p["source"]["subdirectory"])
+        if d is None:     # a theme folder that leads outside the gallery copy is not read
+            out[p["slug"]] = {"tagline": tagline, "fonts": fonts}
+            continue
         try:
             lines = (d / "readme.md").read_text(encoding="utf-8").splitlines()
             tagline = lines[2].strip()[:200] if len(lines) > 2 else ""
@@ -399,8 +433,10 @@ def font_blob(slug: str, filename: str) -> bytes | None:
         return cached.read_bytes()
     path = f"{p['source']['subdirectory']}/styles/fonts/{filename}"
     with _lock:
-        proc = subprocess.run(["git", "cat-file", "blob", f"HEAD:{path}"], cwd=clone_dir(), env=_env(),
-                              capture_output=True, timeout=GIT_TIMEOUT, check=False)
+        try:
+            proc = _run_git(["cat-file", "blob", f"HEAD:{path}"], clone_dir(), text=False)
+        except RuntimeError:
+            return None
     data = proc.stdout
     if proc.returncode != 0 or not data or len(data) > MAX_FONT or data[:4] != b"wOF2":
         return None

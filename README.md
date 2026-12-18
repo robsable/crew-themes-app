@@ -95,7 +95,9 @@ the app is trusted, because there is no command-line trust step. Enable it from
 **Apps → Library** instead. Or turn on **Trust every third-party app**
 (`agent.apps_allow_third_party`) under **Settings → Security → Third-party apps**.
 
-What you need: Kiro Crew on a Mac or Linux computer, and **git**. No account or
+What you need: Kiro Crew 0.14.0 or later on a Mac or Linux computer, and a
+system **git** (on a Mac, the one from the Command Line Tools:
+`xcode-select --install`). No account or
 key is needed. **Make your own theme** also needs `uv` and Chromium for
 Playwright, which you install once:
 
@@ -141,14 +143,16 @@ any themes you like and install them in one go, or choose **Skip**.
   favorites, remixes, themes you made and your Theme Calendar. Installed themes
   go into Kiro Crew's own theme list.
 - **What leaves your computer:** Crew Themes downloads the catalog from GitHub
-  the first time and checks it for new themes every 6 hours. It sends nothing
+  when you enable it. After that it checks for new themes when Kiro Crew starts
+  or you open the page, once the copy is more than 6 hours old. It sends nothing
   about you. **Make your own theme** runs in a Kiro Crew chat, so it uses your
   agent and its model like any other chat.
 - **Turn it off:** **Apps → Library**, open the **⋯** menu on Crew Themes,
   choose **Disable**.
 - **Remove it:** the same menu, **Uninstall**. Themes you installed stay in Kiro
   Crew. To remove them too, do it first in **Library → Installed** (the **✕** on
-  each theme).
+  each theme). The data folder above (about 140 MB with the downloaded themes)
+  stays after you uninstall; delete it by hand if you want the space back.
 
 ## Troubleshooting / FAQ
 
@@ -157,7 +161,8 @@ Crew Themes is not trusted yet. Enable it from **Apps → Library** and choose
 **Trust this app**.
 
 **The themes do not load.**
-Crew Themes needs **git** and a connection to GitHub. Check both, then press
+Crew Themes needs a system **git** (in `/usr/bin` or the like; one only on your
+`PATH` is not used) and a connection to GitHub. Check both, then press
 **Try again** on the message at the top of the page.
 
 **Make your own theme stops at the pictures.**

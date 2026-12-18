@@ -23,7 +23,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from . import builtins, gallery, licenses
+from . import builtins, gallery, licenses, safecopy
 
 HEX = re.compile(r"^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$")
 RGBA = re.compile(r"^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$")
@@ -177,13 +177,12 @@ def _base_variables(slug: str) -> dict[str, Any]:
 def _copy_pack(src: Path, dst: Path, keep: dict[str, bool]) -> None:
     dst.mkdir(parents=True)
     for name in COPY_TOP:
-        if (src / name).is_file():
-            shutil.copy2(src / name, dst / name)
+        safecopy.copy_file(src / name, dst / name, src)
     skip = {d for part, dirs in KEEP_PARTS.items() if not keep.get(part, True) for d in dirs}
     for d in COPY_DIRS:
         if d in skip or not (src / d).is_dir() or (src / d).is_symlink():
             continue
-        shutil.copytree(src / d, dst / d, symlinks=False)
+        safecopy.copy_tree(src / d, dst / d)
 
 
 def retarget_css(folder: Path, base: str, slug: str) -> bool:
@@ -372,8 +371,8 @@ def build(body: dict[str, Any]) -> dict[str, Any]:
             (stage / "styles" / "fonts").mkdir(parents=True, exist_ok=True)
             for f in new_faces:
                 fn = Path(str(f.get("file", ""))).name
-                if fn and (dpath / "styles" / "fonts" / fn).is_file():
-                    shutil.copy2(dpath / "styles" / "fonts" / fn, stage / "styles" / "fonts" / fn)
+                if fn:
+                    safecopy.copy_file(dpath / "styles" / "fonts" / fn, stage / "styles" / "fonts" / fn, dpath)
             if (dpath / "LICENSE.txt").is_file():
                 license_extra.append((f"\n\n---\n{role.title()} font taken from the {gallery.find(donor)['name']} theme:\n\n",
                                       (dpath / "LICENSE.txt").read_text(encoding="utf-8")))
@@ -457,6 +456,15 @@ def list_remixes() -> list[dict[str, Any]]:
     return sorted(out, key=lambda r: -r["saved_at"])
 
 
+def logo_path(slug: str) -> Path | None:
+    """A remix's own logo (its copy of the base's), or None. Links are not followed."""
+    if not gallery.SLUG.fullmatch(slug or ""):
+        return None
+    d = remixes_dir() / slug
+    f = d / "branding" / "logo.svg"
+    return f if not safecopy.linked(f, remixes_dir()) and f.is_file() else None
+
+
 def delete_remix(slug: str) -> bool:
     """Delete a remix folder and its recipe. The page removes the installed copy itself first."""
     if not gallery.SLUG.fullmatch(slug or ""):
@@ -501,6 +509,6 @@ def export_zip(slug: str) -> bytes | None:
             if not root.is_dir() or root.is_symlink():
                 continue
             for f in sorted(root.rglob("*")):
-                if f.is_file() and not f.is_symlink() and not any(p.startswith(".") for p in f.relative_to(src).parts):
+                if f.is_file() and not safecopy.linked(f, src) and not any(p.startswith(".") for p in f.relative_to(src).parts):
                     z.write(f, f"{slug}/{f.relative_to(src).as_posix()}")
     return buf.getvalue()

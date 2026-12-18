@@ -22,7 +22,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from . import gallery
+from . import gallery, safecopy
 
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 IDLE = re.compile(r"^idle-[0-9]{1,3}s$")          # the same rule as Kiro Crew's validator
@@ -122,7 +122,7 @@ def _copy(slug: str, src: Path, overlays: list[Any], m: dict[str, Any]) -> Path:
     dst = _staged_root() / slug
     if dst.exists():
         shutil.rmtree(dst)
-    shutil.copytree(src, dst, symlinks=False, ignore=shutil.ignore_patterns(".git"))
+    safecopy.copy_tree(src, dst, skip=(".git",))
     out = {**m, "overlays": overlays}
     if not overlays:
         out.pop("overlays", None)

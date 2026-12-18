@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from . import gallery
+from . import gallery, safecopy
 
 REPO_ENV = os.environ.get("CREW_THEMES_COMMUNITY_REPO", "")
 BRANCH_ENV = os.environ.get("CREW_THEMES_COMMUNITY_BRANCH", "")
@@ -262,7 +262,7 @@ def prepare(slugs: list[str]) -> dict[str, str]:
                 src = Path(gallery.prepare([base])[base])   # downloads the base folder if needed
             else:
                 src = Path(prepare([base])[base])
-            shutil.copytree(src, dst, ignore=shutil.ignore_patterns(".git", *REGISTRY_FILES))
+            safecopy.copy_tree(src, dst, skip=(".git", *REGISTRY_FILES))
         else:
             dst.mkdir()
         for f in sorted(own.rglob("*")):
@@ -272,9 +272,9 @@ def prepare(slugs: list[str]) -> dict[str, str]:
             target = dst / rel
             if f.is_dir():
                 target.mkdir(parents=True, exist_ok=True)
-            elif f.is_file():
+            elif f.is_file() and not safecopy.linked(f, own):
                 target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(f, target)
+                safecopy.copy_file(f, target, own)
         out[slug] = str(dst)
     return out
 
